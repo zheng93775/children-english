@@ -403,6 +403,209 @@ const FQ_BANK=[
   {type:'listen',word:'pencilcase', correct:'🗃️',opts:['🗃️','🎒','📓','📖'],           zh:'听单词，点击对应图片'},
 ];
 const LS_KEY='xx_sb_stars';const TOTAL_SCREENS=7;
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let stars=parseInt(localStorage.getItem(LS_KEY)||'0');
+let vIdx=0;
+let g1Queue=[],g1QIdx=0,g1Streak=0,g1ErrThisQ=0;
+const G1_TARGET=3;
+let g2Queue=[],g2QIdx=0,g2Locked=false,g2Timer=null;
+let g3LIdx=0,g3Phase='learn',g3Filled=[],g3Blanks=[];
+let g3SpeakTimer=null,g3SpeakCount=0,g3ErrorTimer=null;
+let phIdx=0,phRecorder=null,phAudioChunks=[],phRecordedBlob=null,phRecording=false,phMicStream=null;
+let fqIdx=0,fqOk=0,fqQs=[];
+let audioCtx=null;
+
+// ══════════════════════════════════
+// AUDIO
+// ══════════════════════════════════
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playSound(t){
+  try{
+    const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    if(t==='ok'){
+      o.frequency.setValueAtTime(523,ac.currentTime);
+      o.frequency.setValueAtTime(659,ac.currentTime+.12);
+      o.frequency.setValueAtTime(784,ac.currentTime+.24);
+      g.gain.setValueAtTime(.28,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.55);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.55);
+    }else if(t==='no'){
+      o.frequency.setValueAtTime(200,ac.currentTime);
+      o.frequency.setValueAtTime(170,ac.currentTime+.18);
+      g.gain.setValueAtTime(.25,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.38);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.38);
+    }else if(t==='star'){
+      o.frequency.setValueAtTime(880,ac.currentTime);
+      o.frequency.setValueAtTime(1046,ac.currentTime+.09);
+      g.gain.setValueAtTime(.22,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.32);
+    }
+  }catch(e){}
+}
+function speak(txt,rate,onEnd){
+  if(!window.speechSynthesis){if(onEnd)onEnd();return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='en-US';u.rate=rate||.82;u.pitch=1.1;
+  if(onEnd)u.onend=onEnd;
+  window.speechSynthesis.speak(u);
+}
+
+// ══════════════════════════════════
+// STARS & PROGRESS
+// ══════════════════════════════════
+function addStars(n,x,y){
+  stars+=n;localStorage.setItem(LS_KEY,stars);
+  document.getElementById('star-counter').textContent='⭐ '+stars;
+  playSound('star');
+  const el=document.createElement('div');
+  el.textContent='+'+n+'⭐';
+  el.style.cssText=`position:fixed;font-size:1.35rem;font-weight:bold;color:#FFD93D;
+    text-shadow:0 2px 4px rgba(0,0,0,.3);z-index:400;pointer-events:none;
+    left:${(x||window.innerWidth/2)-28}px;top:${(y||window.innerHeight/2)}px;
+    animation:starFloat 1s ease-out forwards;`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1000);
+}
+function updatePB(n){document.getElementById('pb-fill').style.width=(n/TOTAL_SCREENS*100)+'%';}
+
+// ══════════════════════════════════
+// FEEDBACK OVERLAY & MASCOT
+// ══════════════════════════════════
+function showFB(msg,icon,cb){
+  const ov=document.getElementById('fb-overlay');
+  ov.innerHTML=`<div style="font-size:3rem;">${icon}</div><div style="margin-top:8px;">${msg}</div>`;
+  ov.classList.add('show');
+  if(icon==='🎉'||icon==='🌟'||icon==='🏆')confetti();
+  setTimeout(()=>{ov.classList.remove('show');if(cb)setTimeout(cb,150);},1900);
+}
+function mascotTalk(){
+  const msgs=['加油！你很棒！💪','继续学！快成功了！🌟','你是英语小达人！🏆','Keep going! You can do it!'];
+  showFB(msgs[Math.floor(Math.random()*msgs.length)],'🐣');
+}
+
+// ══════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════
+function confetti(){
+  const cv=document.getElementById('confetti-canvas');const ctx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const colors=['#4D96FF','#6BCB77','#FFD93D','#FF6B9D','#845EC2','#FF9A3C'];
+  const ps=[];
+  for(let i=0;i<130;i++)ps.push({
+    x:Math.random()*cv.width,y:Math.random()*cv.height-cv.height,
+    w:Math.random()*10+5,h:Math.random()*6+3,c:colors[Math.floor(Math.random()*colors.length)],
+    vx:(Math.random()-.5)*4,vy:Math.random()*4+2,rot:Math.random()*360,vr:(Math.random()-.5)*8
+  });
+  let f=0;
+  (function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{
+      ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.07;
+    });
+    f++;if(f<200)requestAnimationFrame(draw);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+// ══════════════════════════════════
+// CLEANUP & NAVIGATION
+// ══════════════════════════════════
+function cleanupTimers(){
+  clearInterval(g2Timer);g2Timer=null;
+  clearInterval(g3SpeakTimer);g3SpeakTimer=null;
+  if(g3ErrorTimer){clearTimeout(g3ErrorTimer);g3ErrorTimer=null;}
+  if(phRecording){
+    if(phRecorder){phRecorder.ondataavailable=null;phRecorder.onstop=null;
+      try{phRecorder.stop();}catch(e){}}
+    phRecording=false;
+  }
+  if(phMicStream){phMicStream.getTracks().forEach(t=>t.stop());phMicStream=null;}
+}
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  updatePB(n);document.getElementById('app').scrollTop=0;
+  if(n>=7)document.getElementById('mascot').textContent='🎓';
+}
+function goTo(n){
+  cleanupTimers();showScreen(n);
+  ({1:initVocab,2:initG1,3:initG2,4:initPhrases,5:initG3,6:initFQ,7:showCelebration}[n]||function(){})();
+}
+function startLearning(){getAC();goTo(1);}
+function resetAll(){
+  localStorage.removeItem(LS_KEY);stars=0;
+  document.getElementById('star-counter').textContent='⭐ 0';
+  document.getElementById('mascot').textContent='🐣';
+  goTo(0);
+}
+function lightUp(el){
+  el.style.animation='none';void el.offsetWidth;
+  el.style.animation='float 3s ease-in-out infinite';confetti();
+}
+
+window.goto=function(n){
+  const NAMES={0:'Welcome',1:'Vocab',2:'Game1-Listen',3:'Game2-PackBag',4:'Phrases',5:'Game3-Spell',6:'FinalQuiz',7:'Celebration'};
+  if(n===undefined){console.table(Object.entries(NAMES).map(([k,v])=>({screen:+k,name:v})));return'👆 run goto(n) with a screen number';}
+  n=+n;if(n<0||n>7||isNaN(n))return console.error('Screen must be 0–7');
+  goTo(n);return`✅ Jumped to screen ${n}: ${NAMES[n]||'?'}`;
+};
+
+// ══════════════════════════════════
+// SCREEN 1: VOCAB CARDS
+// ══════════════════════════════════
+function initVocab(){vIdx=0;renderVocab();}
+function renderVocab(){
+  const v=VOCAB[vIdx];
+  document.getElementById('v-emoji').textContent=v.emoji;
+  document.getElementById('v-word').textContent=v.word;
+  document.getElementById('v-zh').textContent=v.zh;
+  document.getElementById('v-ctr').textContent=`第 ${vIdx+1} 个，共 ${VOCAB.length} 个`;
+  const card=document.getElementById('vcrd');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='cardAppear .4s cubic-bezier(.34,1.56,.64,1)';
+  document.getElementById('v-prev').style.display=vIdx>0?'inline-flex':'none';
+  const nb=document.getElementById('v-next');
+  nb.textContent=vIdx===VOCAB.length-1?'学完了！🎉':'下一个 →';
+  nb.className=vIdx===VOCAB.length-1?'btn btn-gr btn-lg':'btn btn-or';
+  setTimeout(()=>speak(v.word),450);
+}
+function speakVocab(){speak(VOCAB[vIdx].word);}
+function vocabNext(){
+  if(vIdx<VOCAB.length-1){vIdx++;renderVocab();}
+  else{addStars(3);showFB('太棒了！学完12个单词！⭐⭐⭐','🎉',()=>goTo(2));}
+}
+function vocabPrev(){if(vIdx>0){vIdx--;renderVocab();}}
+
+// ══════════════════════════════════
+// STUBS (to be implemented in Tasks 3-5)
+// ══════════════════════════════════
+function initG1(){}
+function initG2(){}
+function initPhrases(){}
+function initG3(){}
+function initFQ(){}
+function showCelebration(){
+  document.getElementById('cel-stars').textContent=`⭐ ${stars} 颗星星！`;
+  document.getElementById('mascot').textContent='🎓';
+  confetti();
+  speak('Congratulations! You did it! Well done Xingxing!',.88);
+}
+
+// ══════════════════════════════════
+// UTILS & INIT
+// ══════════════════════════════════
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('star-counter').textContent='⭐ '+stars;
+});
 </script>
 
 <div id="mascot" onclick="mascotTalk()">🐣</div>
