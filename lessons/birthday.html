@@ -326,6 +326,7 @@ body{
 <body>
 
 <div id="top-bar">
+  <a href="../index.html" style="text-decoration:none;font-size:1.4rem;flex-shrink:0;line-height:1;" title="返回首页">🏠</a>
   <div id="pb-wrap"><div id="pb-fill"></div></div>
   <div id="star-counter">⭐ 0</div>
 </div>
@@ -911,6 +912,7 @@ function resetMicArea(){
     phRecording=false;
   }
   document.getElementById('ph-after').style.display='none';
+  document.getElementById('ph-mic-area').style.display='flex';
   const btn=document.getElementById('ph-mic-btn');
   btn.textContent='🎤';btn.disabled=false;btn.classList.remove('recording');
   document.querySelectorAll('.mic-ring').forEach(r=>r.classList.remove('active'));
@@ -1044,6 +1046,7 @@ function setMicStatus(msg){document.getElementById('ph-mic-status').textContent=
 function showPhraseDone(msg,level){
   document.getElementById('ph-after-msg').textContent=msg;
   document.getElementById('ph-after').style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;';
+  document.getElementById('ph-mic-area').style.display='none';
   const rb=document.querySelector('#ph-after .btn-or');
   if(rb){rb.style.background=level&&level<=2?'var(--pink)':'';rb.style.transform=level&&level<=2?'scale(1.05)':'';}
 }
