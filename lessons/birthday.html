@@ -362,7 +362,7 @@ body{
   </div>
   <div class="card-ctr" id="v-ctr">第 1 个，共 8 个</div>
   <div class="card-nav">
-    <button class="btn btn-pu" id="v-prev" onclick="vocabPrev()" style="display:none">← 上一个</button>
+    <button class="btn btn-pu" id="v-prev" onclick="vocabPrev()" style="visibility:hidden">← 上一个</button>
     <button class="btn btn-pk" id="v-next" onclick="vocabNext()">下一个 →</button>
   </div>
 </div>
@@ -720,7 +720,7 @@ function renderVocab(){
   const card=document.getElementById('vcrd');
   card.style.animation='none';void card.offsetWidth;
   card.style.animation='cardAppear .4s cubic-bezier(.34,1.56,.64,1)';
-  document.getElementById('v-prev').style.display=vIdx>0?'inline-flex':'none';
+  document.getElementById('v-prev').style.visibility=vIdx>0?'visible':'hidden';
   const nb=document.getElementById('v-next');
   nb.textContent=vIdx===VOCAB.length-1?'学完了！🎉':'下一个 →';
   nb.className=vIdx===VOCAB.length-1?'btn btn-gr btn-lg':'btn btn-pk';
