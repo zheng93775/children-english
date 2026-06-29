@@ -3,15 +3,30 @@
 ## 项目简介
 
 为郑志兴（兴兴，2019-11-05 出生，现年约 6 岁）制作的自包含英语学习网页集。
-每个 HTML 文件是一个独立主题，仿 Duolingo 风格，在 iPad 浏览器中离线运行。
+每个 HTML 文件是一个独立主题，仿 Duolingo 风格，在 笔记本电脑或iPad 浏览器中离线运行。
 
 ## 目录结构
 
 ```
-lessons/        ← 每个主题一个 HTML 文件
-  birthday.html  ← 已完成：My Birthday（10 屏，约 1450 行）
-  classroom.html ← 已完成：My Classroom（8 屏，教室物品 8 个单词）
+index.html         ← 课程导航首页
+lessons/           ← 每个主题一个 HTML 文件
+  birthday.html     ← 已完成：My Birthday（10 屏，约 1450 行）
+  classroom.html    ← 已完成：My Classroom（8 屏，教室物品 8 个单词）
+  schoolbag.html    ← 已完成：My Schoolbag（8 屏，文具 12 个单词）
+scripts/
+  deploy.mjs        ← CDN 部署脚本
+package.json       ← 项目配置 + 七牛 CDN 配置
 ```
+
+## 部署命令
+
+```bash
+pnpm run deploy     # 上传所有 HTML 到七牛 CDN + 刷新缓存
+```
+
+部署后首页地址: `https://jtest.jiguang.cn/english/index.html`
+
+七牛配置位于 `package.json` → `qiniu` 字段，使用 dev 环境。
 
 ---
 
@@ -24,6 +39,7 @@ lessons/        ← 每个主题一个 HTML 文件
 | **外部 CDN 只用 jsDelivr** | jsDelivr 在大陆有节点，速度可接受 |
 | **无付费 API** | 家庭使用，无后端 |
 | **不使用外部图片** | 全部用 Emoji 代替，跨设备一致 |
+| **页面不可滚动** | 每屏内容完整显示在一屏内，不允许出现左右/上下滚动条 |
 
 ### 允许使用的外部资源
 - `speechSynthesis`（Web Speech API TTS）— **仅朗读**，大陆可用
@@ -155,5 +171,7 @@ goto()     // 打印屏幕名称对照表
 2. 更新顶部标题、进度条总数、`TOTAL_SCREENS` 常量
 3. 按需选用上方题型，删除不用的 `init*` 函数
 4. 测试跨屏 `cleanupTimers()` 是否清理所有定时器和媒体流
-5. 在 `CLAUDE.md` 本文件的目录表中追加新课条目
-6. `git add lessons/<新文件>.html && git commit`
+5. 更新 `index.html` 的课程列表，添加新课卡片
+6. 在 `CLAUDE.md` 本文件的目录表中追加新课条目
+7. `git add . && git commit`
+8. `pnpm run deploy` 部署到 CDN
