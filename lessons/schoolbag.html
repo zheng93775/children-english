@@ -415,7 +415,7 @@ let g2Queue=[],g2QIdx=0,g2Locked=false,g2Timer=null;
 let g3LIdx=0,g3Phase='learn',g3Filled=[],g3Blanks=[];
 let g3SpeakTimer=null,g3SpeakCount=0,g3ErrorTimer=null;
 let phIdx=0,phRecorder=null,phAudioChunks=[],phRecordedBlob=null,phRecording=false,phMicStream=null;
-let fqIdx=0,fqOk=0,fqQs=[];
+let fqIdx=0,fqOk=0,fqQs=[],fqRetries=0;
 let audioCtx=null;
 
 // ══════════════════════════════════
@@ -827,13 +827,205 @@ function phraseNext(){
   renderPhrase();setTimeout(()=>playPhrase(.78),400);
 }
 
-function initG3(){}
-function initFQ(){}
+// ══════════════════════════════════
+// SCREEN 5: GAME 3 – SPELLING
+// ══════════════════════════════════
+function startSpellTimer(word){
+  clearInterval(g3SpeakTimer);g3SpeakCount=0;
+  g3SpeakTimer=setInterval(()=>{if(++g3SpeakCount>5){clearInterval(g3SpeakTimer);g3SpeakTimer=null;return;}speak(word);},10000);
+}
+function stopSpellTimer(){clearInterval(g3SpeakTimer);g3SpeakTimer=null;}
+function initG3(){g3LIdx=0;g3Phase='learn';renderSpell();}
+function renderSpell(){
+  if(g3ErrorTimer){clearTimeout(g3ErrorTimer);g3ErrorTimer=null;}
+  stopSpellTimer();
+  if(g3LIdx>=SPELL_LESSONS.length){addStars(2);showFB('拼写全部完成！你好棒！✏️','🌟',()=>goTo(6));return;}
+  const lesson=SPELL_LESSONS[g3LIdx];
+  if(g3Phase==='learn')renderSpellLearn(lesson);else renderSpellTest(lesson);
+}
+function renderSpellLearn(lesson){
+  const word=lesson.word;g3Blanks=word.split('');g3Filled=new Array(g3Blanks.length).fill(null);
+  document.getElementById('g3-instr').textContent='学习：参照上方单词，按顺序点击字母！';
+  document.getElementById('g3-score').textContent=`第 ${g3LIdx+1} / ${SPELL_LESSONS.length} 个单词 — 拼写练习 ✏️`;
+  const refHtml=word.split('').map(c=>`<div class="sp-ref-ltr">${c}</div>`).join('');
+  document.getElementById('spell-box').innerHTML=`
+    <div class="sp-emoji">${lesson.emoji}</div>
+    <div class="sp-zh">${lesson.zh}</div>
+    <div style="font-size:.8rem;color:var(--blue);margin-bottom:5px;">参考单词：</div>
+    <div class="sp-ref">${refHtml}</div>
+    <div style="font-size:.8rem;color:#bbb;margin-bottom:10px;">👆 按顺序点击下方字母</div>
+    <div class="blanks" id="sp-blanks"></div>
+    <div class="ltr-bank" id="sp-bank"></div>
+  `;
+  renderBlanks();renderBank(word);speak(word,0.82,()=>startSpellTimer(word));
+}
+function renderSpellTest(lesson){
+  document.getElementById('g3-instr').textContent='测试：看图选出正确的单词！';
+  document.getElementById('g3-score').textContent=`第 ${g3LIdx+1} / ${SPELL_LESSONS.length} 个单词 — 单词测试 🎯`;
+  const opts=shuffle([...lesson.testOpts]);
+  document.getElementById('spell-box').innerHTML=`
+    <div class="sp-emoji">${lesson.emoji}</div>
+    <div class="sp-zh">${lesson.zh}</div>
+    <div style="font-size:1rem;color:var(--dark);font-weight:bold;margin:10px 0;">哪个单词是正确的？</div>
+    <div class="sp-test-grid">${opts.map(opt=>`<button class="sp-test-btn" onclick="spellTestClick(this,'${opt}','${lesson.word}')">${opt}</button>`).join('')}</div>
+  `;
+  speak(lesson.word);
+}
+function spellTestClick(btn,selected,correct){
+  document.querySelectorAll('.sp-test-btn').forEach(b=>b.onclick=null);
+  if(selected===correct){
+    btn.classList.add('correct');playSound('ok');
+    addStars(2,window.innerWidth/2,window.innerHeight/3);speak(correct);
+    setTimeout(()=>{g3LIdx++;g3Phase='learn';renderSpell();},1100);
+  }else{
+    btn.classList.add('wrong');playSound('no');
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      document.querySelectorAll('.sp-test-btn').forEach(b=>{
+        if(b.textContent.trim()===correct)b.classList.add('hint-hl');
+        b.onclick=()=>spellTestClick(b,b.textContent.trim(),correct);
+      });
+    },700);
+  }
+}
+function renderBlanks(){
+  const con=document.getElementById('sp-blanks');if(!con)return;con.innerHTML='';
+  g3Filled.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='blank'+(f?' filled':'');d.textContent=f?f.ch:'';
+    if(f)d.onclick=()=>removeLetter(i);con.appendChild(d);
+  });
+}
+function renderBank(word){
+  const letters=word.split('').concat(extraLetters(word));shuffle(letters);
+  const con=document.getElementById('sp-bank');if(!con)return;con.innerHTML='';
+  letters.forEach((ch,i)=>{
+    const t=document.createElement('div');t.className='ltr-tile';t.textContent=ch;t.dataset.ch=ch;t.dataset.ti=i;
+    t.onclick=()=>addLetter(ch,t);con.appendChild(t);
+  });
+}
+function extraLetters(word){
+  const pool='bcdefgjklmnopqrsuvwxyz'.split('').filter(c=>!word.includes(c));
+  return shuffle(pool).slice(0,Math.max(4,8-word.length));
+}
+function addLetter(ch,tile){
+  const next=g3Filled.indexOf(null);if(next===-1)return;
+  g3Filled[next]={ch,ti:tile.dataset.ti};tile.classList.add('used');renderBlanks();
+  if(g3Filled.indexOf(null)===-1)checkSpell();
+}
+function removeLetter(idx){
+  const f=g3Filled[idx];if(!f)return;g3Filled[idx]=null;
+  document.querySelector(`.ltr-tile[data-ti="${f.ti}"]`)?.classList.remove('used');renderBlanks();
+}
+function checkSpell(){
+  const typed=g3Filled.map(f=>f.ch).join('');const target=SPELL_LESSONS[g3LIdx].word;
+  if(typed===target){
+    stopSpellTimer();playSound('ok');speak(target);
+    addStars(1,window.innerWidth/2,window.innerHeight/3);
+    document.querySelectorAll('.blank').forEach(b=>b.style.animation='popOk .5s');
+    setTimeout(()=>{g3Phase='test';renderSpell();},1100);
+  }else{
+    playSound('no');
+    const bank=document.getElementById('sp-bank');
+    if(bank)bank.querySelectorAll('.ltr-tile').forEach(t=>t.style.pointerEvents='none');
+    document.querySelectorAll('.blank').forEach((b,i)=>{
+      if(g3Filled[i]){
+        if(g3Filled[i].ch===target[i]){b.style.color='var(--green)';b.style.borderBottomColor='var(--green)';}
+        else{b.classList.add('err');b.style.animation='shake .4s';}
+      }
+    });
+    if(g3ErrorTimer)clearTimeout(g3ErrorTimer);
+    g3ErrorTimer=setTimeout(()=>{
+      g3ErrorTimer=null;g3Filled=new Array(g3Blanks.length).fill(null);
+      const bank2=document.getElementById('sp-bank');
+      if(bank2)bank2.querySelectorAll('.ltr-tile').forEach(t=>{t.classList.remove('used');t.style.pointerEvents='';});
+      renderBlanks();
+    },3000);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 6: FINAL QUIZ
+// ══════════════════════════════════
+function initFQ(){
+  fqIdx=0;fqOk=0;fqRetries=0;
+  fqQs=shuffle([...FQ_BANK]).slice(0,10);
+  document.getElementById('fq-prog').textContent='第 1 题，共 10 题';
+  renderFQ();
+}
+function renderFQ(){
+  if(fqIdx>=fqQs.length){
+    addStars(2);showFB('测验完成！你真的很棒！🏆','🎉',()=>goTo(7));return;
+  }
+  const q=fqQs[fqIdx];
+  document.getElementById('fq-prog').textContent=`第 ${fqIdx+1} 题，共 10 题`;
+  const area=document.getElementById('fq-area');area.innerHTML='';
+  const prompt=document.createElement('div');prompt.className='g-prompt';prompt.style.maxWidth='490px';
+  if(q.type==='img-word'){
+    prompt.innerHTML=`<div style="font-size:4rem;margin-bottom:6px;">${q.emoji}</div><div style="font-size:1rem;color:#777;">${q.zh}</div>`;
+    area.appendChild(prompt);const grid=mkGrid2col();area.appendChild(grid);
+    q.opts.forEach(opt=>{const b=mkMoBtn(opt,()=>fqPick(b,opt,q.correct,grid));grid.appendChild(b);});
+  }else if(q.type==='word-img'){
+    prompt.innerHTML=`<div style="font-size:2rem;font-weight:bold;color:var(--blue);margin-bottom:6px;">${q.word}</div>
+      <div style="font-size:1rem;color:#777;">${q.zh}</div>
+      <button class="btn btn-bl" style="font-size:.9rem;padding:8px 16px;margin-top:8px;" onclick="speak('${q.word}')">🔊 听</button>`;
+    area.appendChild(prompt);const grid=document.createElement('div');grid.className='ch-grid';area.appendChild(grid);
+    q.opts.forEach(opt=>{
+      const b=document.createElement('button');b.className='ch-btn';b.textContent=opt;b.style.fontSize='2.8rem';
+      b.onclick=()=>fqPick(b,opt,q.correct,grid);grid.appendChild(b);
+    });
+  }else if(q.type==='fill'){
+    prompt.innerHTML=`<div style="font-size:3rem;margin-bottom:8px;">${q.emoji}</div><div style="font-size:1.15rem;color:var(--dark);font-weight:bold;">${q.zh}</div>`;
+    area.appendChild(prompt);const grid=mkGrid2col();area.appendChild(grid);
+    q.opts.forEach(opt=>{const b=mkMoBtn(opt,()=>fqPick(b,opt,q.correct,grid));grid.appendChild(b);});
+  }else{
+    prompt.innerHTML=`<div style="font-size:1rem;color:#777;margin-bottom:8px;">${q.zh}</div>
+      <button class="btn btn-bl" style="font-size:1.05rem;padding:12px 24px;" onclick="speak('${q.word}')">🔊 听单词</button>`;
+    area.appendChild(prompt);const grid=document.createElement('div');grid.className='ch-grid';area.appendChild(grid);
+    q.opts.forEach(opt=>{
+      const b=document.createElement('button');b.className='ch-btn';b.textContent=opt;b.style.fontSize='2.8rem';
+      b.onclick=()=>fqPick(b,opt,q.correct,grid);grid.appendChild(b);
+    });
+    setTimeout(()=>speak(q.word),450);
+  }
+}
+function mkGrid2col(){const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:490px;';return g;}
+function mkMoBtn(txt,fn){const b=document.createElement('button');b.className='mo-ch-btn';b.textContent=txt;b.onclick=fn;return b;}
+function fqPick(btn,sel,correct,grid){
+  grid.querySelectorAll('button').forEach(b=>b.onclick=null);
+  if(sel===correct){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(2,r.left+50,r.top);
+    fqOk++;fqRetries=0;
+    setTimeout(()=>{fqIdx++;renderFQ();},800);
+  }else{
+    btn.classList.add('wrong');playSound('no');
+    fqRetries++;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      if(fqRetries>=2){
+        grid.querySelectorAll('button').forEach(b=>{
+          if(b.textContent===correct)b.classList.add('hint-hl');
+        });
+        setTimeout(()=>{fqRetries=0;fqIdx++;renderFQ();},1200);
+      }else{
+        grid.querySelectorAll('button').forEach(b=>{
+          if(b.textContent===correct)b.classList.add('hint-hl');
+          b.onclick=()=>fqPick(b,b.textContent,correct,grid);
+        });
+      }
+    },700);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 7: CELEBRATION
+// ══════════════════════════════════
 function showCelebration(){
-  document.getElementById('cel-stars').textContent=`⭐ ${stars} 颗星星！`;
+  showScreen(7);
+  const total=parseInt(localStorage.getItem(LS_KEY)||'0');
+  document.getElementById('cel-stars').textContent=`⭐ ${total} 颗星星`;
   document.getElementById('mascot').textContent='🎓';
-  confetti();
-  speak('Congratulations! You did it! Well done Xingxing!',.88);
+  setTimeout(()=>confetti(),400);
 }
 
 // ══════════════════════════════════
