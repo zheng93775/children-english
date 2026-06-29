@@ -687,7 +687,146 @@ function g2Pick(idx){
   }
 }
 
-function initPhrases(){}
+// ══════════════════════════════════
+// SCREEN 4: PHRASES + MIC
+// ══════════════════════════════════
+function initPhrases(){phIdx=0;window._onWhisperReady=updateAIBadge;updateAIBadge();renderPhrase();setTimeout(()=>playPhrase(.78),550);}
+function renderPhrase(){
+  const p=PHRASES[phIdx];
+  document.getElementById('ph-char').textContent=p.char;
+  document.getElementById('ph-card').innerHTML=`
+    <div class="ph-en-big">${p.en}</div>
+    <button class="ph-zh-toggle" onclick="this.nextElementSibling.style.display='block';this.style.display='none';">👁 看中文翻译</button>
+    <div class="ph-zh-big" style="display:none;">${p.zh}</div>
+    <div class="ph-tip-big">💡 ${p.tip}</div>
+  `;
+  document.getElementById('ph-prog').textContent=`第 ${phIdx+1} / ${PHRASES.length} 句`;
+  document.getElementById('ph-dots').innerHTML=PHRASES.map((_,i)=>{
+    let cls='ph-dot';if(i<phIdx)cls+=' done';if(i===phIdx)cls+=' active';
+    return`<div class="${cls}"></div>`;
+  }).join('');
+  resetMicArea();
+}
+function playPhrase(rate){speak(PHRASES[phIdx].en,rate);}
+function resetMicArea(){
+  phRecordedBlob=null;
+  if(phRecording){
+    if(phRecorder){phRecorder.ondataavailable=null;phRecorder.onstop=null;try{phRecorder.stop();}catch(e){}}
+    phRecording=false;
+  }
+  document.getElementById('ph-after').style.display='none';
+  const btn=document.getElementById('ph-mic-btn');
+  btn.textContent='🎤';btn.disabled=false;btn.classList.remove('recording');
+  document.querySelectorAll('.mic-ring').forEach(r=>r.classList.remove('active'));
+  document.getElementById('ph-mic-status').textContent='👆 点击麦克风开始跟读';
+  const rb=document.querySelector('#ph-after .btn-or');
+  if(rb){rb.style.background='';rb.style.transform='';}
+}
+async function toggleRecording(){
+  if(!phRecording){
+    if(!navigator.mediaDevices||!window.MediaRecorder){setMicStatus('⚠️ 此浏览器不支持录音，直接继续');showPhraseDone('');return;}
+    try{
+      if(!phMicStream||phMicStream.getTracks().some(t=>t.readyState==='ended'))
+        phMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      phAudioChunks=[];phRecorder=new MediaRecorder(phMicStream);
+      phRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)phAudioChunks.push(e.data);};
+      phRecorder.onstop=onPhRecordingDone;phRecorder.start(100);phRecording=true;
+      const btn=document.getElementById('ph-mic-btn');
+      btn.textContent='⏹';btn.classList.add('recording');
+      document.querySelectorAll('.mic-ring').forEach(r=>r.classList.add('active'));
+      setMicStatus('🔴 录音中... 再次点击结束');
+    }catch(err){
+      const msgs={NotAllowedError:'⚠️ 麦克风权限被拒绝',NotFoundError:'⚠️ 未找到麦克风',NotSupportedError:'⚠️ 不支持录音'};
+      setMicStatus((msgs[err.name]||'⚠️ 麦克风不可用')+' — 直接继续');showPhraseDone('');
+    }
+  }else{
+    if(phRecorder&&phRecorder.state!=='inactive')phRecorder.stop();
+    phRecording=false;
+    const btn=document.getElementById('ph-mic-btn');
+    btn.textContent='🎤';btn.disabled=true;btn.classList.remove('recording');
+    document.querySelectorAll('.mic-ring').forEach(r=>r.classList.remove('active'));
+    setMicStatus('⏳ 播放对比中...');
+  }
+}
+async function onPhRecordingDone(){
+  phRecordedBlob=new Blob(phAudioChunks,{type:'audio/webm'});
+  const blob=phRecordedBlob,capIdx=phIdx;
+  const PEND=Symbol();let wRes=PEND;
+  const wProm=(window._whisperPipe?runWhisper(blob,capIdx):Promise.resolve(null)).then(s=>{wRes=s;return s;});
+  await doPlayback(capIdx,blob);
+  if(wRes===PEND)setMicStatus('🤔 正在分析你的发音...');
+  applyFeedback(await wProm);
+}
+function doPlayback(idx,blob){
+  return new Promise(res=>{
+    const fallback=setTimeout(res,15000);
+    setMicStatus('🔊 播放标准语音...');
+    speak(PHRASES[idx].en,.78,()=>{
+      setTimeout(()=>{
+        setMicStatus('🎤 播放你的录音...');
+        if(!blob){clearTimeout(fallback);res();return;}
+        const url=URL.createObjectURL(blob);
+        const a=new Audio(url);
+        a.play().then(()=>{
+          a.onended=()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();};
+          a.onerror=()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();};
+        }).catch(()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();});
+      },400);
+    });
+  });
+}
+async function runWhisper(blob,idx){
+  if(!window._whisperPipe)return null;
+  const url=URL.createObjectURL(blob);
+  try{
+    const r=await Promise.race([window._whisperPipe(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),20000))]);
+    try{URL.revokeObjectURL(url);}catch(_){}
+    const score=phraseMatch(r.text,PHRASES[idx].en);
+    console.log(`[Whisper] expected: "${PHRASES[idx].en}" | got: "${r.text.trim()}" | score: ${score.toFixed(2)}`);
+    return score;
+  }catch(e){try{URL.revokeObjectURL(url);}catch(_){}return null;}
+}
+function phraseMatch(got,expected){
+  const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+  const g=new Set(norm(got));const e=norm(expected);
+  return e.length?e.filter(w=>g.has(w)).length/e.length:0;
+}
+function getPhraseFeedback(score){
+  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:3,level:6};
+  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:3,level:5};
+  if(score>=0.55)return{msg:'🌟🌟 说得很好！继续加油！',stars:2,level:4};
+  if(score>=0.40)return{msg:'🌟 读对了！再多练练会更好！',stars:1,level:3};
+  if(score>=0.20)return{msg:'💪 快到了！再听一遍跟着说！',stars:0,level:2};
+  return{msg:'🎧 先听清楚，再慢慢跟读！',stars:0,level:1};
+}
+function applyFeedback(score){
+  if(score===null||score===undefined){showPhraseDone('✅ 对比完成！感觉怎么样？');return;}
+  const fb=getPhraseFeedback(score);
+  if(fb.stars>0)addStars(fb.stars);
+  if(fb.level===6)confetti();
+  if(fb.level<=2){setMicStatus(fb.msg);setTimeout(()=>redoRecording(),2200);return;}
+  showPhraseDone(fb.msg,fb.level);
+}
+function updateAIBadge(){
+  const b=document.getElementById('ph-ai-badge');if(!b)return;
+  if(window._whisperPipe){b.textContent='🤖 智能评分已就绪';b.style.color='var(--green)';b.style.opacity='1';setTimeout(()=>{b.style.opacity='0';},2500);}
+  else if(window._whisperPipe===null){b.style.display='none';}
+  else{b.textContent='🤖 智能评分加载中...';b.style.color='#ccc';b.style.opacity='1';}
+}
+function setMicStatus(msg){document.getElementById('ph-mic-status').textContent=msg;}
+function showPhraseDone(msg,level){
+  document.getElementById('ph-after-msg').textContent=msg;
+  document.getElementById('ph-after').style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;';
+  const rb=document.querySelector('#ph-after .btn-or');
+  if(rb){rb.style.background=level&&level<=2?'var(--pink)':'';rb.style.transform=level&&level<=2?'scale(1.05)':'';}
+}
+function redoRecording(){resetMicArea();setTimeout(()=>playPhrase(.78),350);}
+function phraseNext(){
+  phIdx++;
+  if(phIdx>=PHRASES.length){addStars(2);showFB('对话全部学完！真棒！🌟','🌟',()=>goTo(5));return;}
+  renderPhrase();setTimeout(()=>playPhrase(.78),400);
+}
+
 function initG3(){}
 function initFQ(){}
 function showCelebration(){
