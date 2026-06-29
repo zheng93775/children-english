@@ -583,10 +583,110 @@ function vocabNext(){
 function vocabPrev(){if(vIdx>0){vIdx--;renderVocab();}}
 
 // ══════════════════════════════════
-// STUBS (to be implemented in Tasks 3-5)
+// SCREEN 2: GAME 1 – LISTEN & CHOOSE
 // ══════════════════════════════════
-function initG1(){}
-function initG2(){}
+function initG1(){g1Queue=shuffle([...VOCAB]);g1QIdx=0;g1Streak=0;g1ErrThisQ=0;renderG1();}
+function renderG1(){
+  if(g1Streak>=G1_TARGET){addStars(3);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;}
+  if(g1QIdx>=g1Queue.length)g1Queue=g1Queue.concat(shuffle([...VOCAB]));
+  g1ErrThisQ=0;
+  const q=g1Queue[g1QIdx];
+  const others=shuffle(VOCAB.filter(v=>v.word!==q.word));
+  const opts=shuffle([q,others[0],others[1],others[2]]);
+  const dots=Array.from({length:G1_TARGET},(_,i)=>
+    `<span style="font-size:1.5rem;color:${i<g1Streak?'var(--yellow)':'#DDD'}">${i<g1Streak?'⭐':'○'}</span>`
+  ).join('');
+  document.getElementById('g1-score').innerHTML=`🎯 连续进度：${dots}`;
+  const grid=document.getElementById('g1-grid');grid.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='ch-btn';
+    btn.innerHTML=`<span>${opt.emoji}</span><span class="ch-lbl">${opt.zh}</span>`;
+    btn.dataset.w=opt.word;btn.onclick=()=>g1Pick(btn,opt.word,q,grid);grid.appendChild(btn);
+  });
+  setTimeout(g1PlayAudio,400);
+}
+function g1PlayAudio(){if(g1QIdx<g1Queue.length)speak(g1Queue[g1QIdx].word);}
+function g1Pick(btn,selected,correct,grid){
+  grid.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===correct.word){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    g1Streak++;g1QIdx++;setTimeout(()=>renderG1(),800);
+  }else{
+    btn.classList.add('wrong');playSound('no');g1Streak=0;g1ErrThisQ++;
+    g1Queue.push(correct);g1QIdx++;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      if(g1ErrThisQ>=2)grid.querySelectorAll('.ch-btn').forEach(b=>{if(b.dataset.w===correct.word)b.classList.add('hint-hl');});
+      grid.querySelectorAll('.ch-btn').forEach(b=>{b.onclick=()=>g1CheckAfter(b,b.dataset.w,correct,grid);});
+    },650);
+  }
+}
+function g1CheckAfter(btn,selected,correct,grid){
+  grid.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===correct.word){
+    btn.classList.add('correct');playSound('ok');setTimeout(()=>renderG1(),800);
+  }else{
+    btn.classList.add('wrong');playSound('no');g1ErrThisQ++;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      grid.querySelectorAll('.ch-btn').forEach(b=>{
+        if(b.dataset.w===correct.word)b.classList.add('hint-hl');
+        b.onclick=()=>g1CheckAfter(b,b.dataset.w,correct,grid);
+      });
+    },650);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 3: GAME 2 – PACK YOUR BAG
+// ══════════════════════════════════
+function initG2(){
+  g2Queue=shuffle([...VOCAB]);g2QIdx=0;g2Locked=false;
+  renderG2Grid();
+  setTimeout(()=>g2PlayQ(),800);
+}
+function renderG2Grid(){
+  const grid=document.getElementById('g2-grid');
+  grid.innerHTML='';
+  VOCAB.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    cell.className='sb-cell';cell.id='sb-cell-'+i;
+    cell.innerHTML=`<div class="sb-emoji">${v.emoji}</div><div class="sb-en">${v.word}</div><div class="sb-zh">${v.zh}</div>`;
+    cell.onclick=()=>g2Pick(i);
+    grid.appendChild(cell);
+  });
+  document.getElementById('g2-score').textContent=`答题进度：0 / ${VOCAB.length}`;
+}
+function g2PlayQ(){
+  if(g2QIdx>=g2Queue.length||g2Locked)return;
+  const v=g2Queue[g2QIdx];
+  document.getElementById('g2-question').textContent=`👜 Put the ${v.word} in your bag!`;
+  speak(`Put the ${v.word} in your bag`,0.78);
+}
+function g2Pick(idx){
+  if(g2Locked)return;
+  const v=g2Queue[g2QIdx];
+  const cell=document.getElementById('sb-cell-'+idx);
+  if(VOCAB[idx].word===v.word){
+    g2Locked=true;
+    cell.classList.add('correct');playSound('ok');
+    setTimeout(()=>{
+      cell.classList.remove('correct');cell.classList.add('done');
+      g2QIdx++;g2Locked=false;
+      document.getElementById('g2-score').textContent=`答题进度：${g2QIdx} / ${VOCAB.length}`;
+      if(g2QIdx>=g2Queue.length){
+        addStars(3);showFB('书包整理完成！太厉害了！🎒','🌟',()=>goTo(4));
+      }else{
+        setTimeout(()=>g2PlayQ(),600);
+      }
+    },600);
+  }else{
+    cell.classList.add('wrong');playSound('no');
+    setTimeout(()=>cell.classList.remove('wrong'),450);
+  }
+}
+
 function initPhrases(){}
 function initG3(){}
 function initFQ(){}
