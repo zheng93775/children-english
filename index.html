@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兴兴学英语</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #e0e7ff 0%, #fce4ec 50%, #fff9c4 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 48px;
+  }
+
+  /* ── Header ── */
+  .header {
+    width: 100%;
+    max-width: 768px;
+    text-align: center;
+    padding: 40px 24px 32px;
+  }
+
+  .mascot {
+    font-size: 5rem;
+    line-height: 1;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  .title {
+    font-size: 2.6rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #845EC2, #FF6B9D, #FF9671);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 1.25rem;
+    color: #6b7280;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* ── Decorative stars ── */
+  .deco {
+    font-size: 1.4rem;
+    letter-spacing: 6px;
+    margin-top: 8px;
+    opacity: 0.7;
+  }
+
+  /* ── Course grid ── */
+  .grid {
+    width: 100%;
+    max-width: 768px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 8px;
+  }
+
+  /* ── Course card ── */
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px 32px;
+    border-radius: 28px;
+    text-decoration: none;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 28px;
+  }
+
+  .card:hover, .card:active {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.22);
+  }
+
+  .card-emoji {
+    font-size: 5rem;
+    line-height: 1;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2));
+  }
+
+  .card-en {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    margin-bottom: 6px;
+  }
+
+  .card-zh {
+    font-size: 1.15rem;
+    font-weight: 600;
+    opacity: 0.9;
+    letter-spacing: 2px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 48px;
+    font-size: 1rem;
+    color: #9ca3af;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <span class="mascot">🐣</span>
+  <div class="title">兴兴学英语</div>
+  <div class="subtitle">选一个主题，开始学习吧！</div>
+  <div class="deco">🌟 🌈 🌟</div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<footer class="footer">加油！你最棒！🎉</footer>
+
+<script>
+const courses = [
+  {
+    emoji: "🎂",
+    en: "My Birthday",
+    zh: "生日主题",
+    href: "lessons/birthday.html",
+    from: "#FF6B9D",
+    to: "#FFD93D",
+  },
+  {
+    emoji: "🏫",
+    en: "My Classroom",
+    zh: "教室物品",
+    href: "lessons/classroom.html",
+    from: "#4D96FF",
+    to: "#845EC2",
+  },
+];
+
+const grid = document.getElementById("grid");
+
+courses.forEach(c => {
+  const a = document.createElement("a");
+  a.href = c.href;
+  a.className = "card";
+  a.style.background = `linear-gradient(145deg, ${c.from}, ${c.to})`;
+  a.innerHTML = `
+    <div class="card-emoji">${c.emoji}</div>
+    <div class="card-en">${c.en}</div>
+    <div class="card-zh">${c.zh}</div>
+  `;
+  grid.appendChild(a);
+});
+</script>
+</body>
+</html>
