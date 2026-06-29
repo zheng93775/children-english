@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兴兴的书包英语课 🎒</title>
+<style>
+:root{
+  --pink:#FF6B9D;--yellow:#FFD93D;--purple:#845EC2;
+  --green:#6BCB77;--blue:#4D96FF;--orange:#FF9A3C;
+  --dark:#1B3A5C;--shadow:0 8px 24px rgba(0,0,0,.15);--r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Arial Rounded MT Bold',Arial,sans-serif;
+  background:linear-gradient(135deg,#E8F5FF 0%,#E8FFE8 50%,#FFFFF0 100%);
+  display:flex;justify-content:center;user-select:none;
+}
+#app{
+  width:100%;max-width:768px;height:100%;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;
+  padding:80px 14px 30px;
+  display:flex;flex-direction:column;align-items:center;
+}
+#app::-webkit-scrollbar{width:0;}
+#top-bar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:768px;z-index:100;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+}
+#pb-wrap{flex:1;height:16px;background:#FFE8C8;border-radius:8px;overflow:hidden;}
+#pb-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--green));border-radius:8px;transition:width .5s ease;width:0%;}
+#star-counter{font-size:1.2rem;font-weight:bold;color:var(--dark);min-width:66px;text-align:right;}
+.screen{display:none;width:100%;flex-direction:column;align-items:center;gap:16px;animation:fadeIn .4s ease;}
+.screen.active{display:flex;}
+#mascot{position:fixed;bottom:12px;right:14px;font-size:3rem;animation:mascotBounce 2s ease-in-out infinite;cursor:pointer;z-index:50;}
+.ttl-en{font-size:2.4rem;font-weight:bold;color:var(--blue);text-align:center;}
+.hint{font-size:1rem;color:#888;text-align:center;}
+.sec-title{
+  background:linear-gradient(135deg,var(--orange),var(--green));color:#fff;
+  border-radius:16px;padding:10px 24px;font-size:1.2rem;font-weight:bold;
+  text-align:center;box-shadow:var(--shadow);
+}
+.instr{
+  background:rgba(255,255,255,.85);border-radius:14px;
+  padding:11px 18px;font-size:1rem;color:var(--dark);
+  text-align:center;border:2px solid #C8E8FF;max-width:500px;width:100%;
+}
+.badge{background:var(--blue);color:#fff;border-radius:20px;padding:6px 16px;font-size:.9rem;font-weight:bold;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 30px;border:none;border-radius:var(--r);
+  font-size:1.3rem;font-weight:bold;cursor:pointer;
+  transition:transform .1s,box-shadow .1s;box-shadow:var(--shadow);
+  min-height:58px;min-width:110px;
+}
+.btn:active{transform:scale(.93);box-shadow:none;}
+.btn:disabled{opacity:.5;pointer-events:none;}
+.btn-pk{background:var(--pink);color:#fff;}
+.btn-pu{background:var(--purple);color:#fff;}
+.btn-gr{background:var(--green);color:#fff;}
+.btn-ye{background:var(--yellow);color:var(--dark);}
+.btn-bl{background:var(--blue);color:#fff;}
+.btn-or{background:var(--orange);color:#fff;}
+.btn-lg{padding:20px 46px;font-size:1.6rem;border-radius:26px;}
+.btn-snd{background:var(--blue);color:#fff;border-radius:50%;width:58px;height:58px;padding:0;font-size:1.6rem;min-width:58px;}
+.vcrd{
+  background:#fff;border-radius:28px;padding:28px 22px;
+  box-shadow:var(--shadow);text-align:center;width:100%;max-width:370px;
+  animation:cardAppear .4s cubic-bezier(.34,1.56,.64,1);
+}
+.v-emoji{font-size:5rem;display:block;margin-bottom:14px;cursor:pointer;animation:float 3s ease-in-out infinite;}
+.v-word{font-size:2.4rem;font-weight:bold;color:var(--blue);margin-bottom:6px;letter-spacing:2px;cursor:pointer;}
+.v-zh{font-size:1.4rem;color:#999;margin-bottom:14px;}
+.card-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:370px;}
+.card-ctr{font-size:.95rem;color:#bbb;text-align:center;}
+.g-prompt{
+  background:#fff;border-radius:var(--r);padding:18px 20px;
+  box-shadow:var(--shadow);text-align:center;width:100%;max-width:490px;
+}
+.score-disp{font-size:1rem;color:var(--dark);font-weight:bold;text-align:center;}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;width:100%;max-width:490px;}
+.ch-btn{
+  background:#fff;border:3px solid #C8E8FF;border-radius:18px;
+  padding:14px 6px;font-size:3rem;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.07);
+  min-height:100px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;transition:all .15s;
+}
+.ch-btn .ch-lbl{font-size:.82rem;color:#ccc;font-weight:bold;}
+.ch-btn:active{transform:scale(.95);}
+.ch-btn.correct{background:#E8FFE8;border-color:var(--green);animation:popOk .4s;}
+.ch-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.ch-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+/* ── SCHOOLBAG GRID ── */
+.sb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:490px;}
+.sb-cell{
+  background:#fff;border:3px solid #FFE8C8;border-radius:14px;
+  padding:8px 3px;text-align:center;cursor:pointer;
+  transition:all .2s;box-shadow:0 3px 8px rgba(0,0,0,.07);
+  min-height:82px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.sb-cell:active{transform:scale(.94);}
+.sb-cell.correct{background:#E8FFE8;border-color:var(--green);animation:popOk .4s;}
+.sb-cell.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.sb-cell.done{background:#FFF5E8;border-color:#FFCCA0;opacity:.75;cursor:default;}
+.sb-emoji{font-size:2rem;}
+.sb-en{font-size:.65rem;font-weight:bold;color:var(--orange);word-break:break-word;line-height:1.3;}
+.sb-zh{font-size:.6rem;color:#aaa;}
+.g2-question{
+  background:linear-gradient(135deg,#E8F5FF,#E8FFE8);
+  border:2px solid var(--blue);border-radius:16px;
+  padding:14px 20px;text-align:center;font-size:1.4rem;
+  font-weight:bold;color:var(--dark);box-shadow:var(--shadow);
+  width:100%;max-width:490px;
+}
+/* ── PHRASE + MIC ── */
+.ph-dots{display:flex;gap:8px;justify-content:center;margin-bottom:4px;}
+.ph-dot{width:14px;height:14px;border-radius:50%;background:#DDD;transition:all .3s;}
+.ph-dot.active{background:var(--blue);transform:scale(1.3);}
+.ph-dot.done{background:var(--green);}
+.ph-card-new{
+  background:linear-gradient(135deg,#E8F5FF,#E8FFE8);
+  border:3px solid var(--blue);border-radius:24px;
+  padding:24px 28px;text-align:center;
+  box-shadow:var(--shadow);width:100%;max-width:480px;
+}
+.ph-en-big{font-size:1.55rem;font-weight:bold;color:var(--blue);margin-bottom:10px;line-height:1.5;}
+.ph-zh-big{font-size:1.1rem;color:#777;margin-bottom:8px;}
+.ph-tip-big{font-size:.88rem;color:var(--green);}
+.ph-speed-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.ph-zh-toggle{
+  background:rgba(77,150,255,.12);border:1.5px dashed var(--blue);
+  color:var(--blue);border-radius:10px;padding:6px 16px;
+  font-size:.88rem;cursor:pointer;margin:4px 0 2px;transition:background .15s;
+}
+.ph-zh-toggle:hover{background:rgba(77,150,255,.22);}
+.mic-wrapper{position:relative;display:inline-flex;align-items:center;justify-content:center;width:110px;height:110px;}
+.mic-ring{position:absolute;border-radius:50%;border:3px solid var(--blue);opacity:0;pointer-events:none;}
+.mic-ring:nth-child(1){width:76px;height:76px;}
+.mic-ring:nth-child(2){width:96px;height:96px;}
+.mic-ring:nth-child(3){width:114px;height:114px;}
+.mic-ring.active{animation:micRipple 1.6s ease-out infinite;}
+.mic-ring.active:nth-child(2){animation-delay:.53s;}
+.mic-ring.active:nth-child(3){animation-delay:1.06s;}
+@keyframes micRipple{0%{opacity:.75;transform:scale(.8);}100%{opacity:0;transform:scale(1.35);}}
+.mic-btn{
+  width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  color:#fff;font-size:2rem;padding:0;min-width:0;min-height:0;
+  position:relative;z-index:1;box-shadow:0 6px 20px rgba(77,150,255,.45);
+  transition:all .2s;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.mic-btn.recording{background:linear-gradient(135deg,#FF3B3B,var(--pink));animation:micPulse .75s ease-in-out infinite;}
+@keyframes micPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+.mic-status{font-size:.9rem;color:#888;text-align:center;min-height:22px;margin-top:4px;}
+#ph-ai-badge{font-size:.72rem;text-align:center;min-height:14px;transition:opacity .6s,color .4s;}
+/* ── SPELLING ── */
+.spell-box{background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:var(--shadow);width:100%;max-width:420px;}
+.sp-emoji{font-size:4.5rem;margin-bottom:4px;}
+.sp-zh{font-size:1.1rem;color:#aaa;margin-bottom:10px;}
+.sp-ref{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;}
+.sp-ref-ltr{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:bold;}
+.blanks{display:flex;justify-content:center;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.blank{width:46px;height:50px;border-bottom:4px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:bold;color:var(--blue);cursor:pointer;transition:color .15s,border-bottom-color .15s;}
+.blank.filled{border-bottom-color:var(--green);color:var(--green);}
+.blank.err{border-bottom-color:#FF3B3B!important;color:#FF3B3B!important;}
+.ltr-bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.ltr-tile{width:46px;height:46px;background:var(--blue);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:bold;cursor:pointer;box-shadow:0 4px 8px rgba(77,150,255,.4);transition:all .15s;}
+.ltr-tile:active{transform:scale(.88);}
+.ltr-tile.used{opacity:.2;pointer-events:none;}
+.sp-test-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px;margin:12px auto 0;}
+.sp-test-btn{background:#fff;border:3px solid #C8E8FF;border-radius:16px;padding:16px 10px;font-size:1.15rem;font-weight:bold;color:var(--blue);cursor:pointer;transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);}
+.sp-test-btn:active{transform:scale(.94);}
+.sp-test-btn.correct{background:#E8FFE8;border-color:var(--green);}
+.sp-test-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.sp-test-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+/* ── QUIZ ── */
+.mo-ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mo-ch-btn{padding:13px 8px;border:3px solid #C8E8FF;background:#fff;border-radius:15px;font-size:1rem;font-weight:bold;cursor:pointer;color:var(--blue);transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);}
+.mo-ch-btn:active{transform:scale(.94);}
+.mo-ch-btn.correct{background:#E8FFE8;border-color:var(--green);}
+.mo-ch-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.mo-ch-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+/* ── WELCOME / CELEBRATE ── */
+.float-emojis{font-size:2.4rem;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.float-emojis span{display:inline-block;animation:float 2.5s ease-in-out infinite;}
+.float-emojis span:nth-child(2){animation-delay:.3s;}
+.float-emojis span:nth-child(3){animation-delay:.6s;}
+.float-emojis span:nth-child(4){animation-delay:.9s;}
+.float-emojis span:nth-child(5){animation-delay:1.2s;}
+.float-emojis span:nth-child(6){animation-delay:1.5s;}
+.wname{font-size:2.2rem;font-weight:bold;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.mod-list{background:#fff;border-radius:20px;padding:14px 18px;box-shadow:var(--shadow);width:100%;max-width:410px;}
+.mod-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #E8F5FF;font-size:.98rem;color:var(--dark);}
+.mod-item:last-child{border-bottom:none;}
+.mi-ico{font-size:1.3rem;}
+.cel-ttl{font-size:2.8rem;font-weight:bold;color:var(--blue);animation:titlePop .6s cubic-bezier(.34,1.56,.64,1);}
+.star-tot{font-size:3rem;background:linear-gradient(135deg,#FFD93D,#4D96FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:bold;}
+/* ── OVERLAY ── */
+#fb-overlay{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:24px;padding:26px 44px;font-size:1.6rem;font-weight:bold;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.22);z-index:300;pointer-events:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+#fb-overlay.show{transform:translate(-50%,-50%) scale(1);}
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200;}
+/* ── ANIMATIONS ── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-11px);}}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-8px) rotate(5deg);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+@keyframes popOk{0%{transform:scale(.8);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+@keyframes cardAppear{0%{transform:scale(.85) rotate(-3deg);opacity:0;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
+@keyframes titlePop{0%{transform:scale(0);}70%{transform:scale(1.12);}100%{transform:scale(1);}}
+@keyframes starFloat{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-80px) scale(.5);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <div id="pb-wrap"><div id="pb-fill"></div></div>
+  <div id="star-counter">⭐ 0</div>
+</div>
+
+<div id="app">
+
+<!-- SCREEN 0: WELCOME -->
+<div class="screen active" id="screen-0">
+  <div style="height:8px;"></div>
+  <div class="float-emojis"><span>🎒</span><span>📏</span><span>✏️</span><span>📖</span><span>✂️</span><span>📓</span></div>
+  <div class="wname">🎒 兴兴的书包英语课！</div>
+  <div class="ttl-en">My Schoolbag</div>
+  <p class="hint">今天我们来认识书包里的文具！</p>
+  <div class="mod-list">
+    <div class="mod-item"><span class="mi-ico">📚</span>文具单词 12 个</div>
+    <div class="mod-item"><span class="mi-ico">🎮</span>听音选图 + 整理书包游戏</div>
+    <div class="mod-item"><span class="mi-ico">💬</span>5 句日常文具对话跟读</div>
+    <div class="mod-item"><span class="mi-ico">✏️</span>拼写练习 4 个单词</div>
+    <div class="mod-item"><span class="mi-ico">⭐</span>收集星星，赢得大奖励！</div>
+  </div>
+  <button class="btn btn-or btn-lg" onclick="startLearning()">🚀 开始学习！</button>
+  <p class="hint">学习时间约 20 分钟</p>
+</div>
+
+<!-- SCREEN 1: VOCAB -->
+<div class="screen" id="screen-1">
+  <div class="sec-title">📚 词汇学习 — 书包文具</div>
+  <div class="instr">👆 点击图片或单词听发音！</div>
+  <div class="vcrd" id="vcrd">
+    <span class="v-emoji" id="v-emoji" onclick="speakVocab()">📏</span>
+    <div class="v-word" id="v-word" onclick="speakVocab()">ruler</div>
+    <div class="v-zh" id="v-zh">尺子</div>
+    <button class="btn-snd btn" onclick="speakVocab()">🔊</button>
+  </div>
+  <div class="card-ctr" id="v-ctr">第 1 个，共 12 个</div>
+  <div class="card-nav">
+    <button class="btn btn-pu" id="v-prev" onclick="vocabPrev()" style="display:none">← 上一个</button>
+    <button class="btn btn-or" id="v-next" onclick="vocabNext()">下一个 →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: LISTEN & CHOOSE -->
+<div class="screen" id="screen-2">
+  <div class="sec-title">🎮 游戏一：听音选图</div>
+  <div class="instr">🔊 听英文单词，点击正确图片！连续答对 3 次就过关！</div>
+  <div class="g-prompt">
+    <div class="score-disp" id="g1-score">连续进度：○ ○ ○</div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-or" onclick="g1PlayAudio()" style="font-size:1.05rem;padding:12px 26px;">🔊 再听一次</button>
+    </div>
+  </div>
+  <div class="ch-grid" id="g1-grid"></div>
+</div>
+
+<!-- SCREEN 3: PACK YOUR BAG -->
+<div class="screen" id="screen-3">
+  <div class="sec-title">🎒 游戏二：整理书包</div>
+  <div class="instr">👂 听到指令，快找到那个文具！</div>
+  <div class="g2-question" id="g2-question">准备好了吗？🎒</div>
+  <div class="g-prompt" style="max-width:490px;width:100%;">
+    <div class="score-disp" id="g2-score">答题进度：0 / 12</div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-or" onclick="g2PlayQ()" style="font-size:1rem;padding:11px 22px;">🔊 再听一次</button>
+    </div>
+  </div>
+  <div class="sb-grid" id="g2-grid"></div>
+</div>
+
+<!-- SCREEN 4: DIALOGUE PHRASES + MIC -->
+<div class="screen" id="screen-4">
+  <div class="sec-title">💬 句子跟读</div>
+  <div class="ph-dots" id="ph-dots"></div>
+  <div id="ph-char" style="font-size:5rem;animation:float 2.5s ease-in-out infinite;">🎒</div>
+  <div class="ph-card-new" id="ph-card"></div>
+  <div class="ph-speed-row">
+    <button class="btn btn-or" onclick="playPhrase(.78)" style="font-size:1.05rem;padding:13px 22px;">🐰 正常语速</button>
+    <button class="btn btn-pu" onclick="playPhrase(.42)" style="font-size:1.05rem;padding:13px 22px;">🐢 慢速跟读</button>
+  </div>
+  <div id="ph-mic-area" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <div class="mic-wrapper">
+      <div class="mic-ring"></div><div class="mic-ring"></div><div class="mic-ring"></div>
+      <button class="mic-btn" id="ph-mic-btn" onclick="toggleRecording()" title="点击录音">🎤</button>
+    </div>
+    <div class="mic-status" id="ph-mic-status">👆 点击麦克风开始跟读</div>
+    <div id="ph-ai-badge"></div>
+  </div>
+  <div id="ph-after" style="display:none;flex-direction:column;align-items:center;gap:12px;">
+    <div id="ph-after-msg" style="font-size:1rem;color:var(--orange);font-weight:bold;text-align:center;"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-gr btn-lg" id="ph-next-btn" onclick="phraseNext()">我学会了 →</button>
+      <button class="btn btn-or" onclick="redoRecording()" style="font-size:1.1rem;padding:14px 24px;">重来跟读 🎤</button>
+    </div>
+  </div>
+  <div id="ph-prog" style="font-size:.9rem;color:#aaa;"></div>
+</div>
+
+<!-- SCREEN 5: SPELLING -->
+<div class="screen" id="screen-5">
+  <div class="sec-title">✏️ 游戏三：拼写单词</div>
+  <div class="instr" id="g3-instr">学习：参照上方单词，按顺序点击字母！</div>
+  <div class="spell-box" id="spell-box"></div>
+  <div class="score-disp" id="g3-score"></div>
+</div>
+
+<!-- SCREEN 6: FINAL QUIZ -->
+<div class="screen" id="screen-6">
+  <div class="sec-title">📝 综合小测验</div>
+  <div class="instr">展示你今天学到的！加油！💪</div>
+  <div class="score-disp" id="fq-prog">第 1 题，共 10 题</div>
+  <div id="fq-area" style="width:100%;max-width:490px;display:flex;flex-direction:column;align-items:center;gap:14px;"></div>
+</div>
+
+<!-- SCREEN 7: CELEBRATION -->
+<div class="screen" id="screen-7" style="text-align:center;gap:22px;">
+  <div style="height:16px;"></div>
+  <div class="cel-ttl">🎉 兴兴超棒！</div>
+  <div style="font-size:1.25rem;color:var(--dark);">你完成了书包英语课！</div>
+  <div class="star-tot" id="cel-stars">⭐ 0 颗星星</div>
+  <div style="font-size:6rem;cursor:pointer;animation:float 3s ease-in-out infinite;" onclick="lightUp(this)">🎒</div>
+  <div class="hint">👆 点击书包庆祝吧！</div>
+  <div style="background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);max-width:390px;width:100%;text-align:center;">
+    <div style="font-size:1.05rem;color:var(--dark);font-weight:bold;margin-bottom:10px;">🌟 今天学到了</div>
+    <div style="font-size:.88rem;color:#555;line-height:2.3;">
+      ruler 📏 &nbsp; book 📖 &nbsp; pencil ✏️ &nbsp; crayon 🖍️<br>
+      pen 🖊️ &nbsp; scissors ✂️ &nbsp; eraser 🩹 &nbsp; schoolbag 🎒<br>
+      pencilcase 🗃️ &nbsp; sharpener ⚙️ &nbsp; glue 🫙 &nbsp; notebook 📓<br>
+      <strong>"I have a pencil."</strong><br>
+      <strong>"Can I borrow your eraser?"</strong>
+    </div>
+  </div>
+  <button class="btn btn-or btn-lg" onclick="resetAll()">再玩一次 🔄</button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const VOCAB=[
+  {word:'ruler',      emoji:'📏',zh:'尺子'},
+  {word:'book',       emoji:'📖',zh:'书'},
+  {word:'pencil',     emoji:'✏️',zh:'铅笔'},
+  {word:'crayon',     emoji:'🖍️',zh:'蜡笔'},
+  {word:'pen',        emoji:'🖊️',zh:'钢笔'},
+  {word:'scissors',   emoji:'✂️',zh:'剪刀'},
+  {word:'eraser',     emoji:'🩹',zh:'橡皮擦'},
+  {word:'schoolbag',  emoji:'🎒',zh:'书包'},
+  {word:'pencilcase', emoji:'🗃️',zh:'铅笔盒'},
+  {word:'sharpener',  emoji:'⚙️',zh:'卷笔刀'},
+  {word:'glue',       emoji:'🫙',zh:'胶水'},
+  {word:'notebook',   emoji:'📓',zh:'笔记本'},
+];
+const PHRASES=[
+  {en:'This is my schoolbag.',     zh:'这是我的书包。',          tip:'介绍自己的书包',       char:'🎒'},
+  {en:'I have a pencil.',          zh:'我有一支铅笔。',          tip:'说自己有什么文具',     char:'✏️'},
+  {en:'Where is my ruler?',        zh:'我的尺子在哪里？',        tip:'找不到东西时这样说',   char:'📏'},
+  {en:'Can I borrow your eraser?', zh:'我可以借你的橡皮擦吗？',  tip:'向同学借东西时说',     char:'🩹'},
+  {en:'Put the book in your bag.', zh:'把书放进书包里。',        tip:'收拾书包时的指令',     char:'📖'},
+];
+const SPELL_LESSONS=[
+  {word:'book',  emoji:'📖',zh:'书',    testOpts:['book','look','cook','took']},
+  {word:'pen',   emoji:'🖊️',zh:'钢笔',  testOpts:['pen','hen','ten','den']},
+  {word:'glue',  emoji:'🫙',zh:'胶水',  testOpts:['glue','blue','clue','true']},
+  {word:'ruler', emoji:'📏',zh:'尺子',  testOpts:['ruler','color','super','water']},
+];
+const FQ_BANK=[
+  {type:'img-word',emoji:'📏',correct:'ruler',      opts:['ruler','book','pencil','crayon'],           zh:'这个图片的英文是？'},
+  {type:'img-word',emoji:'📖',correct:'book',       opts:['book','notebook','ruler','pen'],            zh:'这个图片的英文是？'},
+  {type:'img-word',emoji:'✏️',correct:'pencil',     opts:['pencil','crayon','pen','eraser'],           zh:'这个图片的英文是？'},
+  {type:'img-word',emoji:'✂️',correct:'scissors',   opts:['scissors','sharpener','glue','ruler'],      zh:'这个图片的英文是？'},
+  {type:'img-word',emoji:'🎒',correct:'schoolbag',  opts:['schoolbag','pencilcase','notebook','book'], zh:'这个图片的英文是？'},
+  {type:'img-word',emoji:'🫙',correct:'glue',       opts:['glue','crayon','eraser','sharpener'],       zh:'这个图片的英文是？'},
+  {type:'word-img',word:'ruler',      correct:'📏',opts:['📏','📖','✏️','🖊️'],           zh:'"ruler" 对应哪个图片？'},
+  {type:'word-img',word:'scissors',   correct:'✂️',opts:['✂️','🩹','⚙️','🗃️'],          zh:'"scissors" 对应哪个图片？'},
+  {type:'word-img',word:'schoolbag',  correct:'🎒',opts:['🎒','📓','🫙','📏'],           zh:'"schoolbag" 对应哪个图片？'},
+  {type:'word-img',word:'notebook',   correct:'📓',opts:['📓','📖','🗃️','🎒'],           zh:'"notebook" 对应哪个图片？'},
+  {type:'fill',emoji:'✏️',correct:'pencil',    opts:['pencil','crayon','pen','ruler'],       zh:'I have a ___.'},
+  {type:'fill',emoji:'🎒',correct:'schoolbag', opts:['schoolbag','notebook','book','bag'],   zh:'This is my ___.'},
+  {type:'fill',emoji:'📏',correct:'ruler',     opts:['ruler','eraser','pen','glue'],         zh:'Where is my ___?'},
+  {type:'fill',emoji:'🩹',correct:'eraser',    opts:['eraser','pencil','crayon','sharpener'],zh:'Can I borrow your ___?'},
+  {type:'listen',word:'crayon',     correct:'🖍️',opts:['🖍️','✏️','🖊️','📏'],           zh:'听单词，点击对应图片'},
+  {type:'listen',word:'sharpener',  correct:'⚙️',opts:['⚙️','✂️','🫙','🗃️'],           zh:'听单词，点击对应图片'},
+  {type:'listen',word:'pencilcase', correct:'🗃️',opts:['🗃️','🎒','📓','📖'],           zh:'听单词，点击对应图片'},
+];
+const TOTAL_SCREENS=7;
+</script>
+
+<div id="mascot" onclick="mascotTalk()">🐣</div>
+<div id="fb-overlay"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<script type="module">
+import{pipeline}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')
+  .then(p=>{window._whisperPipe=p;if(window._onWhisperReady)window._onWhisperReady();})
+  .catch(()=>{window._whisperPipe=null;if(window._onWhisperReady)window._onWhisperReady();});
+</script>
+</body>
+</html>
