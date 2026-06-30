@@ -1,0 +1,20 @@
+{
+  "name": "兴兴学英语",
+  "short_name": "学英语",
+  "description": "兴兴的英语学习乐园 - 边玩边学英语",
+  "start_url": "/english/index.html",
+  "scope": "/english/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF5E4",
+  "theme_color": "#FF6B9D",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/english/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

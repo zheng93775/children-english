@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兴兴的数字英语课 🔢</title>
+<style>
+:root{
+  --pink:#FF6B9D;--yellow:#FFD93D;--purple:#5B5FEF;
+  --green:#6BCB77;--blue:#3BA5F7;--orange:#FF9A3C;
+  --dark:#2D2468;--shadow:0 8px 24px rgba(0,0,0,.15);--r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Arial Rounded MT Bold',Arial,sans-serif;
+  background:linear-gradient(135deg,#E8EEFF 0%,#EDE7FF 50%,#FFF5E8 100%);
+  display:flex;justify-content:center;user-select:none;
+}
+#app{
+  width:100%;max-width:768px;height:100%;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;
+  padding:80px 14px 30px;
+  display:flex;flex-direction:column;align-items:center;
+}
+#app::-webkit-scrollbar{width:0;}
+
+#top-bar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:768px;z-index:100;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);
+}
+#pb-wrap{flex:1;height:16px;background:#E0D0FF;border-radius:8px;overflow:hidden;}
+#pb-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:8px;transition:width .5s ease;width:0%;}
+#star-counter{font-size:1.2rem;font-weight:bold;color:var(--dark);min-width:66px;text-align:right;}
+
+.screen{display:none;width:100%;flex-direction:column;align-items:center;gap:16px;animation:fadeIn .4s ease;}
+.screen.active{display:flex;}
+
+#mascot{position:fixed;bottom:12px;right:14px;font-size:3rem;animation:mascotBounce 2s ease-in-out infinite;cursor:pointer;z-index:50;}
+
+.ttl-en{font-size:2.4rem;font-weight:bold;color:var(--purple);text-align:center;}
+.hint{font-size:1rem;color:#888;text-align:center;}
+.sec-title{
+  background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;
+  border-radius:16px;padding:10px 24px;font-size:1.2rem;font-weight:bold;
+  text-align:center;box-shadow:var(--shadow);
+}
+.instr{
+  background:rgba(255,255,255,.85);border-radius:14px;
+  padding:11px 18px;font-size:1rem;color:var(--dark);
+  text-align:center;border:2px solid #E0D0FF;max-width:500px;width:100%;
+}
+.badge{background:var(--purple);color:#fff;border-radius:20px;padding:6px 16px;font-size:.9rem;font-weight:bold;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 30px;border:none;border-radius:var(--r);
+  font-size:1.3rem;font-weight:bold;cursor:pointer;
+  transition:transform .1s,box-shadow .1s;box-shadow:var(--shadow);
+  min-height:58px;min-width:110px;
+}
+.btn:active{transform:scale(.93);box-shadow:none;}
+.btn:disabled{opacity:.5;pointer-events:none;}
+.btn-pk{background:var(--pink);color:#fff;}
+.btn-pu{background:var(--purple);color:#fff;}
+.btn-gr{background:var(--green);color:#fff;}
+.btn-ye{background:var(--yellow);color:var(--dark);}
+.btn-bl{background:var(--blue);color:#fff;}
+.btn-or{background:var(--orange);color:#fff;}
+.btn-lg{padding:20px 46px;font-size:1.6rem;border-radius:26px;}
+.btn-snd{background:var(--blue);color:#fff;border-radius:50%;width:58px;height:58px;padding:0;font-size:1.6rem;min-width:58px;}
+
+/* ── VOCAB / NUMBER CARD ──────────────── */
+.ncard{
+  background:#fff;border-radius:28px;padding:28px 22px;
+  box-shadow:var(--shadow);text-align:center;width:100%;max-width:370px;
+  animation:cardAppear .4s cubic-bezier(.34,1.56,.64,1);
+}
+.n-numeral{font-size:5rem;font-weight:bold;color:var(--purple);line-height:1.1;cursor:pointer;}
+.n-word{font-size:2rem;font-weight:bold;color:var(--blue);margin:8px 0 4px;letter-spacing:1px;cursor:pointer;}
+.n-zh{font-size:1.3rem;color:#999;margin-bottom:8px;}
+.n-dots{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px;max-width:280px;margin-left:auto;margin-right:auto;
+}
+.n-dots span{font-size:1.5rem;line-height:1;}
+.card-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:370px;}
+.card-ctr{font-size:.95rem;color:#bbb;text-align:center;}
+
+/* ── LISTEN & CHOOSE ──────────────────── */
+.g-prompt{
+  background:#fff;border-radius:var(--r);padding:18px 20px;
+  box-shadow:var(--shadow);text-align:center;width:100%;max-width:490px;
+}
+.score-disp{font-size:1rem;color:var(--dark);font-weight:bold;text-align:center;}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;width:100%;max-width:490px;}
+.ch-btn{
+  background:#fff;border:3px solid #E0D0FF;border-radius:20px;
+  padding:22px 10px;font-size:2.6rem;font-weight:bold;cursor:pointer;
+  color:var(--purple);transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.ch-btn:active{transform:scale(.94);}
+.ch-btn.correct{background:#E8FFE8;border-color:var(--green);}
+.ch-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.ch-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+.ch-lbl{font-size:.8rem;color:#aaa;}
+
+/* ── WORD MATCH GAME ──────────────────── */
+.wordmatch-num{font-size:5rem;font-weight:bold;color:var(--purple);margin-bottom:8px;}
+.wordmatch-box{
+  background:#fff;border-radius:24px;padding:20px;
+  text-align:center;box-shadow:var(--shadow);width:100%;max-width:420px;
+}
+
+/* ── NUMBER LINE PUZZLE ───────────────── */
+.line-box{
+  background:#fff;border-radius:24px;padding:20px;
+  text-align:center;box-shadow:var(--shadow);width:100%;max-width:460px;
+}
+.num-line{
+  display:flex;justify-content:center;align-items:center;gap:6px;
+  flex-wrap:wrap;margin-bottom:18px;
+}
+.num-tile{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+.num-tile.missing{
+  background:linear-gradient(135deg,#FFD93D,#FF9A3C);
+  animation:pulse 1.5s ease-in-out infinite;
+  font-size:1.8rem;
+}
+.num-tile.hidden{visibility:hidden;}
+
+/* ── PHRASE RECORDING ─────────────────── */
+.mic-btn{
+  width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;font-size:2rem;padding:0;min-width:0;min-height:0;
+  position:relative;z-index:1;
+  box-shadow:0 6px 20px rgba(91,95,239,.45);
+  transition:all .2s;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.mic-btn.recording{
+  background:linear-gradient(135deg,#FF3B3B,var(--pink));
+  animation:micPulse .75s ease-in-out infinite;
+}
+@keyframes micPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+.mic-status{
+  font-size:.9rem;color:#888;text-align:center;
+  min-height:22px;margin-top:4px;
+}
+.mic-wrapper{position:relative;display:inline-flex;align-items:center;justify-content:center;width:100px;height:100px;}
+.mic-ring{
+  position:absolute;border-radius:50%;
+  border:2px solid rgba(91,95,239,.12);
+  animation:ringExpand 2s ease-out infinite;
+}
+.mic-ring:nth-child(1){width:100%;height:100%;}
+.mic-ring:nth-child(2){width:80%;height:80%;animation-delay:.7s;}
+.mic-ring:nth-child(3){width:60%;height:60%;animation-delay:1.4s;}
+@keyframes ringExpand{0%{transform:scale(.9);opacity:.6;}100%{transform:scale(1.35);opacity:0;}}
+#ph-ai-badge{font-size:.72rem;text-align:center;min-height:14px;transition:opacity .6s,color .4s;}
+
+.ph-card-new{
+  background:#fff;border-radius:22px;padding:22px 20px;
+  text-align:center;box-shadow:var(--shadow);width:100%;max-width:420px;
+}
+.ph-en-big{font-size:1.8rem;font-weight:bold;color:var(--purple);margin-bottom:10px;line-height:1.5;min-height:44px;}
+.ph-zh-big{font-size:1.15rem;color:#888;margin-top:8px;}
+.ph-zh-toggle{
+  background:none;border:1px solid #ddd;color:#aaa;border-radius:14px;
+  padding:4px 14px;font-size:.85rem;cursor:pointer;margin-bottom:6px;
+}
+.ph-tip-big{font-size:.9rem;color:var(--blue);margin-top:10px;background:#F0F4FF;border-radius:10px;padding:6px 12px;display:inline-block;}
+.ph-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px;}
+.ph-dot{
+  width:12px;height:12px;border-radius:50%;
+  background:#DDD;transition:all .3s;
+}
+.ph-dot.done{background:var(--green);}
+.ph-dot.active{background:var(--purple);box-shadow:0 0 8px var(--purple);}
+.ph-speed-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+
+/* ── SPELLING ──────────────────────────── */
+.spell-box{
+  background:#fff;border-radius:20px;padding:22px;
+  text-align:center;box-shadow:var(--shadow);width:100%;max-width:420px;
+}
+.sp-emoji{font-size:4.5rem;margin-bottom:4px;}
+.sp-zh{font-size:1.1rem;color:#aaa;margin-bottom:10px;}
+.sp-ref{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;}
+.sp-ref-ltr{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;font-weight:bold;
+}
+.blanks{display:flex;justify-content:center;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.blank{
+  width:46px;height:50px;border-bottom:4px solid var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;font-weight:bold;color:var(--purple);
+  cursor:pointer;transition:color .15s,border-bottom-color .15s;
+}
+.blank.filled{border-bottom-color:var(--green);color:var(--green);}
+.blank.err{border-bottom-color:#FF3B3B!important;color:#FF3B3B!important;}
+.ltr-bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.ltr-tile{
+  width:46px;height:46px;background:var(--purple);color:#fff;
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;font-weight:bold;cursor:pointer;
+  box-shadow:0 4px 8px rgba(91,95,239,.4);transition:all .15s;
+}
+.ltr-tile:active{transform:scale(.88);}
+.ltr-tile.used{opacity:.2;pointer-events:none;}
+.sp-test-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px;margin:12px auto 0;}
+.sp-test-btn{
+  background:#fff;border:3px solid #E0D0FF;border-radius:16px;
+  padding:16px 10px;font-size:1.15rem;font-weight:bold;color:var(--purple);
+  cursor:pointer;transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);
+}
+.sp-test-btn:active{transform:scale(.94);}
+.sp-test-btn.correct{background:#E8FFE8;border-color:var(--green);}
+.sp-test-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.sp-test-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+
+/* ── FINAL QUIZ ───────────────────────── */
+.mo-ch-btn{
+  padding:13px 8px;border:3px solid #E0D0FF;background:#fff;
+  border-radius:15px;font-size:1rem;font-weight:bold;cursor:pointer;
+  color:var(--purple);transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);
+}
+.mo-ch-btn:active{transform:scale(.94);}
+.mo-ch-btn.correct{background:#E8FFE8;border-color:var(--green);}
+.mo-ch-btn.wrong{background:#FFE8E8;border-color:#FF6B6B;animation:shake .4s;}
+.mo-ch-btn.hint-hl{background:#FFF9E0;border-color:var(--yellow);}
+
+/* ── CELEBRATION ──────────────────────── */
+.float-emojis{font-size:2.4rem;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.float-emojis span{display:inline-block;animation:float 2.5s ease-in-out infinite;}
+.float-emojis span:nth-child(2){animation-delay:.3s;}
+.float-emojis span:nth-child(3){animation-delay:.6s;}
+.float-emojis span:nth-child(4){animation-delay:.9s;}
+.float-emojis span:nth-child(5){animation-delay:1.2s;}
+.float-emojis span:nth-child(6){animation-delay:1.5s;}
+.wname{font-size:2.2rem;font-weight:bold;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.mod-list{background:#fff;border-radius:20px;padding:14px 18px;box-shadow:var(--shadow);width:100%;max-width:410px;}
+.mod-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #F0EEFF;font-size:.98rem;color:var(--dark);}
+.mod-item:last-child{border-bottom:none;}
+.mi-ico{font-size:1.3rem;}
+.cel-ttl{font-size:2.8rem;font-weight:bold;color:var(--purple);animation:titlePop .6s cubic-bezier(.34,1.56,.64,1);}
+.star-tot{font-size:3rem;background:linear-gradient(135deg,#FFD93D,#FF6B9D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:bold;}
+.trophy-btn{font-size:6rem;cursor:pointer;animation:float 3s ease-in-out infinite;}
+.trophy-btn:active{transform:scale(1.25);}
+
+/* ── OVERLAY ──────────────────────────── */
+#fb-overlay{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:#fff;border-radius:24px;padding:26px 44px;
+  font-size:1.6rem;font-weight:bold;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.22);z-index:300;
+  pointer-events:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+#fb-overlay.show{transform:translate(-50%,-50%) scale(1);}
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200;}
+
+/* ── AI LOADING / ERROR MODALS ─────────── */
+.modal-mask{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.35);z-index:400;
+  display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .3s ease;
+}
+.modal-box{
+  background:#fff;border-radius:24px;padding:28px 22px;
+  max-width:400px;width:90%;text-align:center;
+  box-shadow:0 16px 48px rgba(0,0,0,.25);
+}
+.modal-spinner{
+  width:50px;height:50px;border:5px solid #E0D0FF;
+  border-top-color:var(--purple);border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 16px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.modal-title{font-size:1.2rem;font-weight:bold;color:var(--dark);margin-bottom:6px;}
+.modal-sub{font-size:.9rem;color:#888;margin-bottom:4px;min-height:20px;}
+.modal-err-box{
+  background:#FFF5F5;border:1px solid #FFD0D0;border-radius:12px;
+  padding:12px;margin:10px 0;text-align:left;
+  font-size:.75rem;color:#C0392B;max-height:260px;overflow-y:auto;
+  word-break:break-all;font-family:monospace;white-space:pre-wrap;line-height:1.4;
+}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+.btn-sm{padding:10px 18px;font-size:.95rem;border-radius:14px;min-height:40px;}
+
+/* ── ANIMATIONS ──────────────────────── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-11px);}}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-8px) rotate(5deg);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+@keyframes popOk{0%{transform:scale(.8);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+@keyframes cardAppear{0%{transform:scale(.85) rotate(-3deg);opacity:0;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
+@keyframes titlePop{0%{transform:scale(0);}70%{transform:scale(1.12);}100%{transform:scale(1);}}
+@keyframes pulse{0%,100%{box-shadow:0 4px 16px rgba(255,217,61,.4);}50%{box-shadow:0 8px 28px rgba(255,217,61,.7);}}
+@keyframes starFloat{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-80px) scale(.5);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <a href="../index.html" style="text-decoration:none;font-size:1.4rem;flex-shrink:0;line-height:1;" title="返回首页">🏠</a>
+  <div id="pb-wrap"><div id="pb-fill"></div></div>
+  <div id="star-counter">⭐ 0</div>
+</div>
+
+<div id="app">
+
+<!-- SCREEN 0: WELCOME -->
+<div class="screen active" id="screen-0">
+  <div style="height:8px;"></div>
+  <div class="float-emojis"><span>1️⃣</span><span>2️⃣</span><span>3️⃣</span><span>🔟</span><span>💯</span><span>🧮</span></div>
+  <div class="wname">🔢 兴兴的数字英语课！</div>
+  <div class="ttl-en">Let's Count!</div>
+  <p class="hint">从0数到100，成为数字小达人！每次进来都有新题目哦～</p>
+  <div class="mod-list">
+    <div class="mod-item"><span class="mi-ico">🔢</span>认识数字0到100</div>
+    <div class="mod-item"><span class="mi-ico">🔤</span>数字单词配对（新玩法！）</div>
+    <div class="mod-item"><span class="mi-ico">🧩</span>数字填空谜题（新玩法！）</div>
+    <div class="mod-item"><span class="mi-ico">💬</span>数字句子跟读</div>
+    <div class="mod-item"><span class="mi-ico">⭐</span>收集星星，赢得大奖励！</div>
+  </div>
+  <button class="btn btn-pk btn-lg" onclick="startLearning()">🚀 开始学习！</button>
+  <p class="hint">学习时间约 25 分钟 · 每次题目随机 ✨</p>
+</div>
+
+<!-- SCREEN 1: NUMBER DISCOVERY -->
+<div class="screen" id="screen-1">
+  <div class="sec-title">🔢 数字探险 — 认识数字</div>
+  <div class="instr">👆 点击数字或英文听发音！</div>
+  <div class="ncard" id="ncard">
+    <div class="n-numeral" id="nc-num" onclick="speakNumber()">5</div>
+    <div class="n-word" id="nc-word" onclick="speakNumber()">five</div>
+    <div class="n-zh" id="nc-zh">五</div>
+    <div class="n-dots" id="nc-dots"></div>
+    <button class="btn-snd btn" onclick="speakNumber()">🔊</button>
+  </div>
+  <div class="card-ctr" id="nc-ctr">第 1 个，共 12 个</div>
+  <div class="card-nav">
+    <button class="btn btn-pu" id="nc-prev" onclick="numCardPrev()" style="visibility:hidden">← 上一个</button>
+    <button class="btn btn-pk" id="nc-next" onclick="numCardNext()">下一个 →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: LISTEN & PICK -->
+<div class="screen" id="screen-2">
+  <div class="sec-title">🎮 游戏一：听音选数字</div>
+  <div class="instr">🔊 听英文数字，点击正确的数字！连续答对 6 次就过关！</div>
+  <div class="g-prompt">
+    <div class="score-disp" id="g1-score">连续进度：○ ○ ○ ○ ○ ○</div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-bl" onclick="g1PlayAudio()" style="font-size:1.05rem;padding:12px 26px;">🔊 再听一次</button>
+    </div>
+  </div>
+  <div class="ch-grid" id="g1-grid"></div>
+</div>
+
+<!-- SCREEN 3: NUMBER WORD MATCH -->
+<div class="screen" id="screen-3">
+  <div class="sec-title">🔤 游戏二：数字单词配对</div>
+  <div class="instr">👀 看数字，选出正确的英文单词！连续答对 6 次就过关！</div>
+  <div class="g-prompt">
+    <div class="score-disp" id="g2-score">连续进度：○ ○ ○ ○ ○ ○</div>
+  </div>
+  <div class="wordmatch-box">
+    <div class="wordmatch-num" id="g2-num">5</div>
+  </div>
+  <div class="ch-grid" id="g2-choices"></div>
+</div>
+
+<!-- SCREEN 4: NUMBER SENTENCES -->
+<div class="screen" id="screen-4">
+  <div class="sec-title">💬 数字句子</div>
+  <div class="ph-dots" id="ph-dots"></div>
+  <div id="ph-char" style="font-size:5rem;animation:float 2.5s ease-in-out infinite;">🔢</div>
+  <div class="ph-card-new" id="ph-card"></div>
+  <div class="ph-speed-row">
+    <button class="btn btn-bl" onclick="playPhrase(.78)" style="font-size:1.05rem;padding:13px 22px;">🐰 正常语速</button>
+    <button class="btn btn-pu" onclick="playPhrase(.42)" style="font-size:1.05rem;padding:13px 22px;">🐢 慢速跟读</button>
+  </div>
+  <div id="ph-mic-area" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <div class="mic-wrapper">
+      <div class="mic-ring"></div><div class="mic-ring"></div><div class="mic-ring"></div>
+      <button class="mic-btn" id="ph-mic-btn" onclick="toggleRecording()" title="点击录音">🎤</button>
+    </div>
+    <div class="mic-status" id="ph-mic-status">👆 点击麦克风开始跟读</div>
+    <div id="ph-ai-badge"></div>
+  </div>
+  <div id="ph-after" style="display:none;flex-direction:column;align-items:center;gap:12px;">
+    <div id="ph-after-msg" style="font-size:1rem;color:var(--purple);font-weight:bold;text-align:center;"></div>
+    <div id="ph-play-row" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;"></div>
+    <div id="ph-ai-result" style="font-size:.82rem;color:#999;min-height:16px;text-align:center;"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-gr btn-lg" id="ph-next-btn" onclick="phraseNext()">我读对了！✅</button>
+      <button class="btn btn-or" onclick="redoRecording()" style="font-size:1.1rem;padding:14px 24px;">再试一次 🔄</button>
+    </div>
+  </div>
+  <div id="ph-prog" style="font-size:.9rem;color:#aaa;"></div>
+</div>
+
+<!-- SCREEN 5: NUMBER LINE PUZZLE -->
+<div class="screen" id="screen-5">
+  <div class="sec-title">🧩 游戏三：数字填空</div>
+  <div class="instr">🔍 看看数字序列，? 的位置应该是什么数字？连续答对 6 次就过关！</div>
+  <div class="g-prompt">
+    <div class="score-disp" id="g3-score">连续进度：○ ○ ○ ○ ○ ○</div>
+  </div>
+  <div class="line-box">
+    <div class="num-line" id="g3-line"></div>
+  </div>
+  <div class="ch-grid" id="g3-choices"></div>
+</div>
+
+<!-- SCREEN 6: SPELL NUMBERS -->
+<div class="screen" id="screen-6">
+  <div class="sec-title">✏️ 游戏四：拼写数字</div>
+  <div class="instr" id="g4-instr">学习：参照上方单词，按顺序点击字母！</div>
+  <div class="spell-box" id="spell-box"></div>
+  <div class="score-disp" id="g4-score"></div>
+</div>
+
+<!-- SCREEN 7: FINAL QUIZ -->
+<div class="screen" id="screen-7">
+  <div class="sec-title">📝 综合小测验</div>
+  <div class="instr">展示你今天学到的！加油！💪</div>
+  <div class="score-disp" id="fq-prog">第 1 题，共 8 题</div>
+  <div id="fq-area" style="width:100%;max-width:490px;display:flex;flex-direction:column;align-items:center;gap:14px;"></div>
+</div>
+
+<!-- SCREEN 8: CELEBRATION -->
+<div class="screen" id="screen-8" style="text-align:center;gap:22px;">
+  <div style="height:16px;"></div>
+  <div class="cel-ttl">🎉 兴兴超棒！</div>
+  <div style="font-size:1.25rem;color:var(--dark);">你完成了数字英语课！</div>
+  <div class="star-tot" id="cel-stars">⭐ 0 颗星星</div>
+  <div class="trophy-btn" onclick="celebrateClick(this)">🏆</div>
+  <div class="hint">👆 点击奖杯庆祝！</div>
+  <div style="background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);max-width:390px;width:100%;text-align:center;">
+    <div style="font-size:1.05rem;color:var(--dark);font-weight:bold;margin-bottom:10px;">🌟 今天学到了</div>
+    <div style="font-size:.92rem;color:#555;line-height:2.2;">
+      数字 0-100<br>
+       数字单词配对、数字顺序<br>
+       数字英文句子跟读<br>
+      <strong>one two three ... one hundred!</strong>
+    </div>
+  </div>
+  <button class="btn btn-pk btn-lg" onclick="resetAll()">再玩一次 🔄</button>
+</div>
+
+</div><!-- /app -->
+
+<div id="mascot" onclick="mascotTalk()">🐣</div>
+<div id="fb-overlay"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- AI Loading Modal -->
+<div id="ai-loading" class="modal-mask" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-spinner"></div>
+    <div class="modal-title">🤖 正在加载AI语音识别...</div>
+    <div class="modal-sub" id="ai-load-status">正在下载模型文件</div>
+  </div>
+</div>
+
+<!-- AI Error Modal -->
+<div id="ai-error" class="modal-mask" style="display:none;">
+  <div class="modal-box">
+    <div style="font-size:2.5rem;margin-bottom:8px;">⚠️</div>
+    <div class="modal-title">AI 模型加载失败</div>
+    <div class="modal-sub" style="color:#888;">请点击下方按钮复制诊断信息</div>
+    <div class="modal-err-box" id="ai-err-msg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-or btn-sm" onclick="copyAIError()">📋 复制错误信息</button>
+      <button class="btn btn-gr btn-sm" onclick="skipAI()">不加载AI，继续学习 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// DATA: Number words 0-100
+// ══════════════════════════════════
+const NUM_WORDS=[
+  'zero','one','two','three','four','five','six','seven','eight','nine',
+  'ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen',
+];
+const TENS_WORDS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numberToWord(n){
+  if(n<0||n>100)return'?';
+  if(n<=19)return NUM_WORDS[n];
+  const tens=Math.floor(n/10), ones=n%10;
+  if(ones===0)return tens===10?'one hundred':TENS_WORDS[tens];
+  return TENS_WORDS[tens]+'-'+NUM_WORDS[ones];
+}
+const NUM_ZH=[
+  '零','一','二','三','四','五','六','七','八','九','十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'
+];
+function numberToZH(n){
+  if(n<=20)return NUM_ZH[n];
+  if(n===100)return '一百';
+  const tens=Math.floor(n/10), ones=n%10;
+  if(ones===0)return NUM_ZH[tens]+'十';
+  return NUM_ZH[tens]+'十'+NUM_ZH[ones];
+}
+
+// Random pool: smart mix of small numbers, tens, and random
+function numPool(n){
+  const res=new Set();
+  const small=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+  const tens=[30,40,50,60,70,80,90,100];
+  const sn=Math.min(Math.ceil(n*.45),small.length);
+  const tn=Math.min(Math.ceil(n*.30),tens.length);
+  shuffle([...small]).slice(0,sn).forEach(x=>res.add(x));
+  shuffle([...tens]).slice(0,tn).forEach(x=>res.add(x));
+  while(res.size<n) res.add(Math.floor(Math.random()*79)+21);
+  return shuffle([...res]);
+}
+
+// Phrases templates – random number inserted each render
+const PHRASE_TEMPLATES=[
+  {en:'I am {N} years old.',zh:'我{N}岁了。',tip:'介绍自己的年龄',min:4,max:9,char:'🎂'},
+  {en:'I have {N} cats.',zh:'我有{N}只猫。',tip:'说有多少只猫',min:1,max:12,char:'🐱'},
+  {en:'There are {N} apples.',zh:'有{N}个苹果。',tip:'数苹果',min:1,max:20,char:'🍎'},
+  {en:'I can count to {N}.',zh:'我能数到{N}。',tip:'自豪地说能数到多少',min:10,max:100,char:'🧮'},
+  {en:'My number is {N}.',zh:'我的号码是{N}。',tip:'说出自己的号码',min:1,max:99,char:'🔢'},
+  {en:'I see {N} birds.',zh:'我看到{N}只鸟。',tip:'看到几只小鸟',min:1,max:12,char:'🐦'},
+];
+
+// Spelling: numbers 1-10
+const SPELL_NUMBERS=[
+  {word:'one',  n:1,testOpts:['one','won','on','own']},
+  {word:'two',  n:2,testOpts:['two','too','toe','tow']},
+  {word:'three',n:3,testOpts:['three','tree','there','thre']},
+  {word:'four', n:4,testOpts:['four','for','fore','foor']},
+  {word:'five', n:5,testOpts:['five','fife','fiv','fibe']},
+  {word:'six',  n:6,testOpts:['six','siks','sics','siz']},
+  {word:'seven',n:7,testOpts:['seven','sevan','sevin','saven']},
+  {word:'eight',n:8,testOpts:['eight','eit','aight','eigh']},
+  {word:'nine', n:9,testOpts:['nine','nain','nign','nien']},
+  {word:'ten',  n:10,testOpts:['ten','tne','tan','tin']},
+];
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let stars=parseInt(localStorage.getItem('xx_nm_stars')||'0');
+const TOTAL_SCREENS=8;
+let ncIdx=0, ncPool=[];
+// G1: Listen & Pick
+let g1Pool=[],g1QIdx=0,g1Streak=0,g1ErrThisQ=0,g1Current=null;
+const G1_TARGET=6;
+// G2: Number Word Match
+let g2Streak=0,g2CurrentN=0;
+const G2_TARGET=6;
+// G3: Number Line Puzzle
+let g3Streak=0,g3Answer=0;
+const G3_TARGET=6;
+// G4: Spelling
+let g4LIdx=0,g4Phase='learn',g4Filled=[],g4Blanks=[];
+let g4SpeakTimer=null,g4SpeakCount=0,g4ErrorTimer=null;
+// Phrases + recording
+let phIdx=0,phCurrent={},phNumVal=0;
+let phRecorder=null,phAudioChunks=[],phRecordedBlob=null,phRecordedUrl=null,phRecording=false,phMicStream=null;
+// Final quiz
+let fqIdx=0,fqOk=0,fqQs=[];
+let audioCtx=null;
+
+// ══════════════════════════════════
+// AUDIO
+// ══════════════════════════════════
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playSound(t){
+  try{
+    const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    if(t==='ok'){
+      o.frequency.setValueAtTime(523,ac.currentTime);
+      o.frequency.setValueAtTime(659,ac.currentTime+.12);
+      o.frequency.setValueAtTime(784,ac.currentTime+.24);
+      g.gain.setValueAtTime(.28,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.55);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.55);
+    }else if(t==='no'){
+      o.frequency.setValueAtTime(200,ac.currentTime);
+      o.frequency.setValueAtTime(170,ac.currentTime+.18);
+      g.gain.setValueAtTime(.25,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.38);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.38);
+    }else if(t==='star'){
+      o.frequency.setValueAtTime(880,ac.currentTime);
+      o.frequency.setValueAtTime(1046,ac.currentTime+.09);
+      g.gain.setValueAtTime(.22,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);
+      o.start(ac.currentTime);o.stop(ac.currentTime+.32);
+    }
+  }catch(e){}
+}
+function speak(txt,rate,onEnd){
+  if(!window.speechSynthesis){if(onEnd)onEnd();return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='en-US';u.rate=rate||.82;u.pitch=1.1;
+  if(onEnd) u.onend=onEnd;
+  window.speechSynthesis.speak(u);
+}
+
+// ══════════════════════════════════
+// STARS & PROGRESS
+// ══════════════════════════════════
+function addStars(n,x,y){
+  stars+=n;
+  localStorage.setItem('xx_nm_stars',stars);
+  document.getElementById('star-counter').textContent='⭐ '+stars;
+  playSound('star');
+  const el=document.createElement('div');
+  el.textContent='+'+n+'⭐';
+  el.style.cssText=`position:fixed;font-size:1.35rem;font-weight:bold;color:#FFD93D;
+    text-shadow:0 2px 4px rgba(0,0,0,.3);z-index:400;pointer-events:none;
+    left:${(x||window.innerWidth/2)-28}px;top:${(y||window.innerHeight/2)}px;
+    animation:starFloat 1s ease-out forwards;`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+function updatePB(n){document.getElementById('pb-fill').style.width=(n/TOTAL_SCREENS*100)+'%';}
+
+// ══════════════════════════════════
+// CLEANUP & NAVIGATION
+// ══════════════════════════════════
+function cleanupTimers(){
+  clearInterval(g4SpeakTimer);g4SpeakTimer=null;
+  if(g4ErrorTimer){clearTimeout(g4ErrorTimer);g4ErrorTimer=null;}
+  if(phRecording){
+    if(phRecorder){phRecorder.ondataavailable=null;phRecorder.onstop=null;
+      try{phRecorder.stop();}catch(e){}}
+    phRecording=false;
+  }
+  if(phMicStream){phMicStream.getTracks().forEach(t=>t.stop());phMicStream=null;}
+  if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);phRecordedUrl=null;}
+}
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  updatePB(n);
+  document.getElementById('app').scrollTop=0;
+  if(n>=8) document.getElementById('mascot').textContent='🐔';
+}
+function goTo(n){
+  cleanupTimers();
+  showScreen(n);
+  ({1:initNC,2:initG1,3:initG2,4:initPhrases,5:initG3,6:initG4,7:initFQ,8:showCelebration}[n]||function(){})();
+}
+function startLearning(){
+  getAC();
+  showAILoading();
+  _doLoadWhisper();
+}
+
+function showAILoading(){
+  document.getElementById('ai-loading').style.display='flex';
+  document.getElementById('ai-load-status').textContent='正在下载模型文件...';
+}
+
+function hideAILoading(){
+  document.getElementById('ai-loading').style.display='none';
+}
+
+function updateAILoadStatus(msg){
+  document.getElementById('ai-load-status').textContent=msg;
+}
+
+let _aiLastError='';
+let _aiDiag=[]; // diagnostic log
+
+function _diag(msg){_aiDiag.push(Date.now()+' '+msg);console.log('[Diag]',msg);}
+
+async function _doLoadWhisper(){
+  _aiDiag=[];
+  _diag('start, userAgent='+navigator.userAgent.substring(0,80));
+  _diag('online='+navigator.onLine+', platform='+navigator.platform);
+  try{
+    // Check if WebAssembly is supported
+    _diag('WASM='+(typeof WebAssembly!=='undefined'));
+    // Verify self-hosted CDN is reachable
+    try{
+      const t0=Date.now();
+      const resp=await fetch('https://jtest.jiguang.cn/english/models/Xenova/whisper-tiny.en/config.json');
+      _diag('CDN model reachable: '+resp.status+' in '+(Date.now()-t0)+'ms');
+    }catch(e2){
+      _diag('CDN model fetch failed: '+e2.message);
+    }
+    // Wait for import
+    const t1=Date.now();
+    while(!window._loadWhisper){
+      if(Date.now()-t1>8000){
+        _diag('_loadWhisper not defined after 8s');
+        throw new Error('AI library import timed out (jsDelivr unreachable?)');
+      }
+      await new Promise(r=>setTimeout(r,200));
+    }
+    _diag('_loadWhisper ready after '+(Date.now()-t1)+'ms');
+    updateAILoadStatus('正在下载模型文件...');
+    const t2=Date.now();
+    let lastFile='', lastPct=-1;
+    await window._loadWhisper((p)=>{
+      if(p.status==='progress'){
+        const pct=Math.round((p.progress||0)/5)*5; // quantize to 5%
+        const file=p.file||'?';
+        const key=file+':'+pct;
+        if(key!==lastFile+':'+lastPct){
+          lastFile=file;lastPct=pct;
+          _diag('dl:'+file+' '+pct+'%');
+        }
+        updateAILoadStatus('下载中: '+file+' '+Math.round(p.progress||0)+'%');
+      }else if(p.status==='initiate'){
+        _diag('init:'+p.file);
+        updateAILoadStatus('准备: '+(p.file||'model')+'...');
+      }else if(p.status==='download'){
+        // skip, progress covers this
+      }else if(p.status==='ready'){
+        _diag('ready');
+        updateAILoadStatus('初始化完成！');
+      }
+    });
+    _diag('pipeline ok, total='+(Date.now()-t2)+'ms');
+    hideAILoading();
+    if(window._onWhisperReady)window._onWhisperReady();
+    goTo(1);
+  }catch(e){
+    hideAILoading();
+    window._whisperPipe=null;
+    // Build comprehensive error
+    const parts=[];
+    parts.push('Error: '+(e&&e.message||String(e)));
+    if(e&&e.name) parts.push('Type: '+e.name);
+    if(e&&e.stack){
+      const stackLines=e.stack.split('\n').slice(0,5);
+      parts.push('Stack:\n'+stackLines.join('\n'));
+    }
+    parts.push('\n--- Diagnostic Log ---');
+    parts.push(..._aiDiag);
+    parts.push('--- End ---');
+    _aiLastError=parts.join('\n');
+    console.error('[Whisper] Load failed:',_aiLastError);
+    showAIError(_aiLastError);
+  }
+}
+
+function showAIError(msg){
+  document.getElementById('ai-err-msg').textContent=msg;
+  document.getElementById('ai-error').style.display='flex';
+}
+
+function copyAIError(){
+  const msg=document.getElementById('ai-err-msg').textContent;
+  navigator.clipboard.writeText(msg).then(()=>{
+    showFB('已复制！发给开发者吧 📋','✅');
+  }).catch(()=>{
+    // Fallback: select text
+    const el=document.getElementById('ai-err-msg');
+    const range=document.createRange();range.selectNodeContents(el);
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    showFB('已选中，长按复制发给开发者吧 📋','✅');
+  });
+}
+
+function skipAI(){
+  document.getElementById('ai-error').style.display='none';
+  window._whisperPipe=null;
+  if(window._onWhisperReady)window._onWhisperReady();
+  goTo(1);
+}
+
+window.goto=function(n){
+  const NAMES={0:'Welcome',1:'NumCards',2:'Game1-Listen',3:'Game2-WordMatch',4:'Phrases',5:'Game3-NumLine',6:'Game4-Spell',7:'FinalQuiz',8:'Celebration'};
+  if(n===undefined){console.table(Object.entries(NAMES).map(([k,v])=>({screen:+k,name:v})));return'👆 run goto(n)';}
+  n=+n;if(n<0||n>8||isNaN(n))return console.error('Screen must be 0–8');
+  goTo(n);return'✅ Jumped to screen '+n+': '+NAMES[n];
+};
+
+// ══════════════════════════════════
+// SCREEN 1: NUMBER DISCOVERY CARDS
+// ══════════════════════════════════
+function initNC(){
+  ncPool=numPool(12);ncIdx=0;renderNC();
+}
+function renderNC(){
+  const n=ncPool[ncIdx];
+  document.getElementById('nc-num').textContent=n;
+  document.getElementById('nc-word').textContent=numberToWord(n);
+  document.getElementById('nc-zh').textContent=numberToZH(n);
+  document.getElementById('nc-ctr').textContent=`第 ${ncIdx+1} 个，共 ${ncPool.length} 个`;
+  // Dots for numbers 0-20
+  const dotsEl=document.getElementById('nc-dots');
+  if(n<=20){
+    dotsEl.innerHTML=Array.from({length:n},()=>'<span>⭐</span>').join('');
+    dotsEl.style.display='flex';
+  }else if(n<=100&&n%10===0){
+    const groups=Math.floor(n/10);
+    dotsEl.innerHTML=Array.from({length:Math.min(groups,10)},()=>'<span>🔟</span>').join('');
+    dotsEl.style.display='flex';
+  }else{
+    dotsEl.style.display='none';
+  }
+  const card=document.getElementById('ncard');
+  card.style.animation='none';void card.offsetWidth;
+  card.style.animation='cardAppear .4s cubic-bezier(.34,1.56,.64,1)';
+  document.getElementById('nc-prev').style.visibility=ncIdx>0?'visible':'hidden';
+  const nb=document.getElementById('nc-next');
+  nb.textContent=ncIdx===ncPool.length-1?'学完了！🎉':'下一个 →';
+  nb.className=ncIdx===ncPool.length-1?'btn btn-gr btn-lg':'btn btn-pk';
+  setTimeout(()=>speak(numberToWord(n)),400);
+}
+function speakNumber(){speak(numberToWord(ncPool[ncIdx]));}
+function numCardNext(){
+  if(ncIdx<ncPool.length-1){ncIdx++;renderNC();}
+  else{addStars(3);showFB('太棒了！学完12个数字！⭐⭐⭐','🎉',()=>goTo(2));}
+}
+function numCardPrev(){if(ncIdx>0){ncIdx--;renderNC();}}
+
+// ══════════════════════════════════
+// SCREEN 2: GAME 1 – LISTEN & PICK (streak=6)
+// ══════════════════════════════════
+function initG1(){
+  g1Pool=numPool(30);g1QIdx=0;g1Streak=0;g1ErrThisQ=0;g1Current=null;renderG1();
+}
+function renderG1(){
+  if(g1Streak>=G1_TARGET){
+    addStars(3);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;
+  }
+  if(g1QIdx>=g1Pool.length){g1Pool=g1Pool.concat(numPool(20));}
+  g1ErrThisQ=0;
+  const correct=g1Pool[g1QIdx];g1Current=correct;
+  const others=shuffle(numPool(15).filter(x=>x!==correct)).slice(0,3);
+  const opts=shuffle([correct,...others]);
+  const dots=Array.from({length:G1_TARGET},(_,i)=>
+    `<span style="font-size:1.5rem;color:${i<g1Streak?'var(--yellow)':'#DDD'}">${i<g1Streak?'⭐':'○'}</span>`
+  ).join('');
+  document.getElementById('g1-score').innerHTML=`连续进度：${dots}`;
+  const grid=document.getElementById('g1-grid');grid.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='ch-btn';
+    btn.innerHTML=`<span>${opt}</span><span class="ch-lbl">${numberToWord(opt)}</span>`;
+    btn.dataset.n=opt;btn.onclick=()=>checkG1(btn,+opt,correct,grid);grid.appendChild(btn);
+  });
+  setTimeout(()=>speak(numberToWord(correct)),400);
+}
+function g1PlayAudio(){if(g1Current!==null) speak(numberToWord(g1Current));}
+function checkG1(btn,selected,correct,grid){
+  grid.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===correct){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    g1Streak++;g1QIdx++;setTimeout(()=>renderG1(),700);
+  }else{
+    btn.classList.add('wrong');playSound('no');
+    g1Streak=0;g1ErrThisQ++;g1QIdx++;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      if(g1ErrThisQ>=2) grid.querySelectorAll('.ch-btn').forEach(b=>{
+        if(+b.dataset.n===correct) b.classList.add('hint-hl');
+      });
+      grid.querySelectorAll('.ch-btn').forEach(b=>{
+        b.onclick=()=>checkG1After(b,+b.dataset.n,correct,grid);
+      });
+    },650);
+  }
+}
+function checkG1After(btn,selected,correct,grid){
+  grid.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===correct){
+    btn.classList.add('correct');playSound('ok');
+    setTimeout(()=>renderG1(),700);
+  }else{
+    btn.classList.add('wrong');playSound('no');g1ErrThisQ++;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      grid.querySelectorAll('.ch-btn').forEach(b=>{
+        if(+b.dataset.n===correct) b.classList.add('hint-hl');
+        b.onclick=()=>checkG1After(b,+b.dataset.n,correct,grid);
+      });
+    },650);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 3: GAME 2 – NUMBER WORD MATCH (streak=6)
+// ══════════════════════════════════
+function initG2(){g2Streak=0;renderG2();}
+function renderG2(){
+  if(g2Streak>=G2_TARGET){
+    addStars(3);showFB(`连续答对 ${G2_TARGET} 次！单词配对小达人！🏆`,'🌟',()=>goTo(4));return;
+  }
+  g2CurrentN=Math.floor(Math.random()*99)+2; // 2-100
+  const correctWord=numberToWord(g2CurrentN);
+  // Generate 3 wrong English word options
+  const wrongWords=new Set([correctWord]);
+  while(wrongWords.size<4){
+    const rn=Math.floor(Math.random()*99)+2;
+    wrongWords.add(numberToWord(rn));
+  }
+  const opts=shuffle([...wrongWords]);
+  const dots=Array.from({length:G2_TARGET},(_,i)=>
+    `<span style="font-size:1.5rem;color:${i<g2Streak?'var(--yellow)':'#DDD'}">${i<g2Streak?'⭐':'○'}</span>`
+  ).join('');
+  document.getElementById('g2-num').textContent=g2CurrentN;
+  document.getElementById('g2-score').innerHTML=`${g2CurrentN} 的英文单词是？ 连续进度：${dots}`;
+  const choices=document.getElementById('g2-choices');choices.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='ch-btn';
+    btn.style.fontSize='1.3rem';btn.textContent=opt;
+    btn.onclick=()=>checkG2(btn,opt,choices);choices.appendChild(btn);
+  });
+  speak(correctWord);
+}
+function checkG2(btn,selected,choices){
+  const correctWord=numberToWord(g2CurrentN);
+  choices.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===correctWord){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(1,r.left+40,r.top);
+    g2Streak++;setTimeout(()=>renderG2(),800);
+  }else{
+    btn.classList.add('wrong');playSound('no');g2Streak=0;
+    speak(correctWord);
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      choices.querySelectorAll('.ch-btn').forEach(b=>{
+        if(b.textContent===correctWord) b.classList.add('hint-hl');
+        b.onclick=()=>checkG2(b,b.textContent,choices);
+      });
+    },650);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 4: NUMBER SENTENCES + MIC
+// ══════════════════════════════════
+function initPhrases(){phIdx=0;renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
+
+function buildPhrase(tmpl){
+  const n=tmpl.min+Math.floor(Math.random()*(tmpl.max-tmpl.min+1));
+  const word=numberToWord(n);
+  return {en:tmpl.en.replace('{N}',word),zh:tmpl.zh.replace('{N}',numberToZH(n)),tip:tmpl.tip,char:tmpl.char,numN:n,numWord:word};
+}
+
+function renderPhraseFull(){
+  phCurrent=buildPhrase(PHRASE_TEMPLATES[phIdx]);
+  phNumVal=phCurrent.numN;
+  document.getElementById('ph-char').textContent=phCurrent.char;
+  document.getElementById('ph-card').innerHTML=`
+    <div class="ph-en-big">${phCurrent.en}</div>
+    <button class="ph-zh-toggle" onclick="this.nextElementSibling.style.display='block';this.style.display='none';">👁 看中文翻译</button>
+    <div class="ph-zh-big" style="display:none;">${phCurrent.zh}</div>
+    <div class="ph-tip-big">💡 ${phCurrent.tip}</div>
+  `;
+  document.getElementById('ph-prog').textContent=`第 ${phIdx+1} / ${PHRASE_TEMPLATES.length} 句`;
+  document.getElementById('ph-dots').innerHTML=PHRASE_TEMPLATES.map((_,i)=>{
+    let cls='ph-dot';if(i<phIdx)cls+=' done';if(i===phIdx)cls+=' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  resetRecordingUI();
+}
+
+function playPhrase(speed){
+  if(!phCurrent.en)return;
+  speak(phCurrent.en,speed);
+}
+
+function resetRecordingUI(){
+  if(phRecorder&&phRecorder.state==='recording'){phRecorder.stop();phRecording=false;}
+  if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);phRecordedUrl=null;}
+  document.getElementById('ph-mic-btn').classList.remove('recording');
+  document.getElementById('ph-mic-btn').textContent='🎤';
+  document.getElementById('ph-mic-status').textContent='👆 点击麦克风开始跟读';
+  document.getElementById('ph-after').style.display='none';
+  document.getElementById('ph-after-msg').textContent='';
+  document.getElementById('ph-play-row').innerHTML='';
+  document.getElementById('ph-ai-result').textContent='';
+  phRecordedBlob=null;
+}
+
+async function toggleRecording(){
+  const micBtn=document.getElementById('ph-mic-btn');
+  const status=document.getElementById('ph-mic-status');
+  if(phRecording){stopRecording();return;}
+  try{
+    phMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    phRecorder=new MediaRecorder(phMicStream,{mimeType:'audio/webm'});
+    phAudioChunks=[];
+    phRecorder.ondataavailable=e=>{if(e.data.size>0)phAudioChunks.push(e.data);};
+    phRecorder.onstop=()=>{
+      phRecording=false;
+      micBtn.classList.remove('recording');micBtn.textContent='🎤';
+      phRecordedBlob=new Blob(phAudioChunks,{type:'audio/webm'});
+      if(phMicStream){phMicStream.getTracks().forEach(t=>t.stop());phMicStream=null;}
+      if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);}
+      phRecordedUrl=URL.createObjectURL(phRecordedBlob);
+      showAfterRecordUI();
+      tryAIRecognition();
+    };
+    phRecorder.start();phRecording=true;
+    micBtn.classList.add('recording');micBtn.textContent='⏺️';
+    status.textContent='🎙️ 正在录音... 再点一下停止';
+    setTimeout(()=>{if(phRecording) stopRecording();},6000);
+  }catch(e){
+    status.textContent='❌ 无法录音，请授权麦克风';
+    console.error(e);
+  }
+}
+
+function stopRecording(){
+  if(phRecorder&&phRecorder.state==='recording'){
+    phRecorder.stop();
+  }
+}
+
+function playMyRecording(){
+  if(phRecordedUrl){
+    const a=new Audio(phRecordedUrl);
+    a.play().catch(()=>{});
+  }
+}
+
+function showAfterRecordUI(){
+  const after=document.getElementById('ph-after');
+  const msg=document.getElementById('ph-after-msg');
+  const playRow=document.getElementById('ph-play-row');
+  const status=document.getElementById('ph-mic-status');
+  after.style.display='flex';
+  msg.textContent='✅ 录音完成！先听听自己读的，再和标准音对比~';
+  playRow.innerHTML=`
+    <button class="btn btn-bl" onclick="playMyRecording()" style="font-size:1rem;padding:10px 20px;">🔊 听我的录音</button>
+    <button class="btn btn-pu" onclick="playPhrase(.78)" style="font-size:1rem;padding:10px 20px;">🔊 听标准发音</button>
+  `;
+  document.getElementById('ph-ai-result').textContent='';
+  status.textContent='👆 对比听听，觉得读对了就点"我读对了"！';
+  document.getElementById('ph-next-btn').style.display='';
+}
+
+async function tryAIRecognition(){
+  const badge=document.getElementById('ph-ai-badge');
+  const aiResult=document.getElementById('ph-ai-result');
+  if(!window._whisperPipe||typeof window._whisperPipe!=='function'){
+    aiResult.textContent='';
+    return;
+  }
+  const expected=phCurrent.en.toLowerCase().replace(/[^a-z\s]/g,'').trim();
+  badge.textContent='🤖 AI 正在听你读的...';
+  try{
+    const audioCtx2=new(window.AudioContext||window.webkitAudioContext)();
+    const arrayBuffer=await phRecordedBlob.arrayBuffer();
+    const audioBuffer=await audioCtx2.decodeAudioData(arrayBuffer);
+    const offlineCtx=new OfflineAudioContext(1,audioBuffer.duration*16000,16000);
+    const source=offlineCtx.createBufferSource();source.buffer=audioBuffer;
+    source.connect(offlineCtx.destination);source.start();
+    const rendered=await offlineCtx.startRendering();
+    const floatData=rendered.getChannelData(0);
+    const result=await Promise.race([
+      window._whisperPipe(floatData,{language:'en',task:'transcribe'}),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),20000))
+    ]);
+    const got=(result?.text||'').toLowerCase().replace(/[^a-z\s]/g,'').trim();
+    const score=phraseMatch(got,expected);
+    console.log('[Whisper] expected:',expected,'/ got:',got,'/ score:',score.toFixed(3));
+    badge.textContent='🤖 AI 分析完成';
+    // Bonus stars for good AI score
+    if(score>=.85){aiResult.textContent='🏆 AI评分：完美！+1⭐';aiResult.style.color='var(--green)';addStars(1);}
+    else if(score>=.55){aiResult.textContent='🌟 AI评分：很好！+1⭐';aiResult.style.color='var(--green)';addStars(1);}
+    else if(score>=.40){aiResult.textContent='👍 AI评分：读对了';aiResult.style.color='var(--blue)';}
+    else{aiResult.textContent='💪 AI评分：可以再练练~';aiResult.style.color='#FF9A3C';}
+  }catch(e){
+    console.warn('[Whisper] recognition error:',e.message);
+    badge.textContent='⚠️ AI 未响应';
+    aiResult.textContent='';
+  }
+}
+
+function phraseMatch(got,expected){
+  const expectedWords=new Set(expected.split(/\s+/));
+  const gotWords=got.split(/\s+/);
+  if(gotWords.length===0)return 0;
+  let matches=0;
+  for(const w of gotWords){if(expectedWords.has(w))matches++;}
+  return matches/Math.max(expectedWords.size,gotWords.length);
+}
+
+function redoRecording(){
+  resetRecordingUI();
+  document.getElementById('ph-mic-status').textContent='👆 再试一次，点击麦克风跟读';
+}
+
+function phraseNext(){
+  addStars(1); // self-eval always gives at least 1 star
+  resetRecordingUI();
+  if(phIdx<PHRASE_TEMPLATES.length-1){phIdx++;renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
+  else{showFB('所有句子完成！太厉害了！🎉','🏆',()=>goTo(5));}
+}
+
+function updateAIBadge(){
+  const badge=document.getElementById('ph-ai-badge');
+  if(!badge)return;
+  if(window._whisperPipe===undefined){badge.textContent='⏳ AI 模型未加载';badge.style.color='#aaa';}
+  else if(window._whisperPipe===null){badge.textContent='⚠️ AI 不可用（离线模式）';badge.style.color='#FF9A3C';}
+  else{badge.textContent='🤖 AI 语音识别已就绪！';badge.style.color='var(--green)';}
+}
+
+// ══════════════════════════════════
+// SCREEN 5: GAME 3 – NUMBER LINE PUZZLE (streak=6)
+// ══════════════════════════════════
+function initG3(){g3Streak=0;renderG3();}
+function renderG3(){
+  if(g3Streak>=G3_TARGET){
+    addStars(3);showFB(`连续答对 ${G3_TARGET} 次！数字顺序小天才！🏆`,'🌟',()=>goTo(6));return;
+  }
+  // Pick a random segment of 7 numbers
+  const start=Math.floor(Math.random()*88); // 0-87, so max is 93
+  const segment=[];
+  for(let i=0;i<7;i++) segment.push(start+i);
+  // Pick one to hide (not first or last for easy mode, but 6-year-old level)
+  const hideIdx=1+Math.floor(Math.random()*5); // positions 1-5
+  g3Answer=segment[hideIdx];
+  // Build the line HTML
+  const lineEl=document.getElementById('g3-line');
+  const dots=Array.from({length:G3_TARGET},(_,i)=>
+    `<span style="font-size:1.5rem;color:${i<g3Streak?'var(--yellow)':'#DDD'}">${i<g3Streak?'⭐':'○'}</span>`
+  ).join('');
+  document.getElementById('g3-score').innerHTML=`🔢 数字序列找缺失  连续进度：${dots}`;
+  lineEl.innerHTML='';
+  segment.forEach((n,i)=>{
+    const tile=document.createElement('div');
+    tile.className='num-tile';
+    if(i===hideIdx){
+      tile.classList.add('missing');tile.textContent='?';
+    }else{
+      tile.textContent=n;
+      const near=[hideIdx-1,hideIdx+1,0,6];
+      if(!near.includes(i))tile.classList.add('hidden');
+    }
+    lineEl.appendChild(tile);
+  });
+  // Generate choices
+  const wrongs=new Set([g3Answer]);
+  while(wrongs.size<4){
+    const w=g3Answer+(Math.floor(Math.random()*7)-3);
+    if(w>=0&&w<=100&&!wrongs.has(w)) wrongs.add(w);
+  }
+  const opts=shuffle([...wrongs]);
+  const choices=document.getElementById('g3-choices');choices.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='ch-btn';
+    btn.innerHTML=`<span>${opt}</span><span class="ch-lbl">${numberToWord(opt)}</span>`;
+    btn.dataset.n=opt;btn.onclick=()=>checkG3(btn,opt,choices);choices.appendChild(btn);
+  });
+  // Show the missing number line in a second row for clarity
+  setTimeout(()=>{
+    const visibleTiles=lineEl.querySelectorAll('.num-tile');
+    visibleTiles.forEach(t=>{if(!t.classList.contains('missing'))t.classList.remove('hidden');});
+  },300);
+}
+function checkG3(btn,selected,choices){
+  choices.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
+  if(selected===g3Answer){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    speak(numberToWord(g3Answer));
+    // Show answer in the missing tile
+    const missingTile=document.querySelector('#g3-line .missing');
+    if(missingTile){missingTile.textContent=g3Answer;missingTile.classList.remove('missing');}
+    g3Streak++;
+    setTimeout(()=>renderG3(),900);
+  }else{
+    btn.classList.add('wrong');playSound('no');g3Streak=0;
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      choices.querySelectorAll('.ch-btn').forEach(b=>{
+        if(+b.dataset.n===g3Answer) b.classList.add('hint-hl');
+        b.onclick=()=>checkG3(b,+b.dataset.n,choices);
+      });
+    },650);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 6: GAME 4 – SPELL NUMBERS 1-10
+// ══════════════════════════════════
+function initG4(){g4LIdx=0;g4Phase='learn';g4Filled=[];g4Blanks=[];renderSpell();}
+function renderSpell(){
+  if(g4LIdx>=SPELL_NUMBERS.length){
+    addStars(2);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;
+  }
+  clearInterval(g4SpeakTimer);g4SpeakTimer=null;g4SpeakCount=0;
+  const lesson=SPELL_NUMBERS[g4LIdx];
+  if(g4Phase==='learn'){
+    g4Blanks=lesson.word.split('');g4Filled=new Array(g4Blanks.length).fill(null);
+    document.getElementById('g4-instr').textContent='学习：参照上方单词，按顺序点击字母！';
+    document.getElementById('g4-score').textContent=
+      `第 ${g4LIdx+1} / ${SPELL_NUMBERS.length} 个数字 — 📖 拼写学习`;
+    const refHtml=lesson.word.split('').map(c=>`<div class="sp-ref-ltr">${c}</div>`).join('');
+    document.getElementById('spell-box').innerHTML=`
+      <div class="sp-emoji">${lesson.n}</div>
+      <div class="sp-zh">${numberToZH(lesson.n)}</div>
+      <div style="font-size:.8rem;color:var(--purple);margin-bottom:5px;">参考单词：</div>
+      <div class="sp-ref">${refHtml}</div>
+      <div style="font-size:.8rem;color:#bbb;margin-bottom:10px;">👆 按顺序点击下方字母</div>
+      <div class="blanks" id="sp-blanks"></div>
+      <div class="ltr-bank" id="sp-bank"></div>
+    `;
+    renderBlanks();renderBank(lesson.word);
+    speak(lesson.word,.82,()=>startSpellTimer(lesson.word));
+  }else{
+    document.getElementById('g4-instr').textContent='测试：选出正确的拼写！';
+    document.getElementById('g4-score').textContent=
+      `第 ${g4LIdx+1} / ${SPELL_NUMBERS.length} 个数字 — 拼写测试 🎯`;
+    const opts=shuffle([...lesson.testOpts]);
+    document.getElementById('spell-box').innerHTML=`
+      <div class="sp-emoji">${lesson.n}</div>
+      <div class="sp-zh">${numberToZH(lesson.n)}</div>
+      <div style="font-size:1rem;color:var(--dark);font-weight:bold;margin:10px 0;">哪个单词是正确的？</div>
+      <div class="sp-test-grid">${opts.map(opt=>
+        `<button class="sp-test-btn" onclick="checkSpellTest(this,'${opt}','${lesson.word}')">${opt}</button>`
+      ).join('')}</div>
+    `;
+    speak(lesson.word);
+  }
+}
+
+function startSpellTimer(word){
+  clearInterval(g4SpeakTimer);g4SpeakCount=0;
+  g4SpeakTimer=setInterval(()=>{
+    if(++g4SpeakCount>4){clearInterval(g4SpeakTimer);g4SpeakTimer=null;return;}
+    speak(word,.82);
+  },9000);
+}
+function stopSpellTimer(){clearInterval(g4SpeakTimer);g4SpeakTimer=null;}
+
+function renderBlanks(){
+  const con=document.getElementById('sp-blanks');if(!con)return;
+  con.innerHTML='';
+  g4Filled.forEach((f,i)=>{
+    const d=document.createElement('div');
+    d.className='blank'+(f?' filled':'');
+    d.textContent=f?f.ch:'';
+    if(f) d.onclick=()=>removeLetter(i);
+    con.appendChild(d);
+  });
+}
+
+function renderBank(word){
+  const letters=word.split('').concat(extraLetters(word));shuffle(letters);
+  const con=document.getElementById('sp-bank');if(!con)return;
+  con.innerHTML='';
+  letters.forEach((ch,i)=>{
+    const t=document.createElement('div');
+    t.className='ltr-tile';t.textContent=ch;t.dataset.ch=ch;t.dataset.ti=i;
+    t.onclick=()=>addLetter(ch,t);con.appendChild(t);
+  });
+}
+
+function extraLetters(word){
+  const pool='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!word.includes(c));
+  return shuffle(pool).slice(0,Math.max(4,8-word.length));
+}
+
+function addLetter(ch,tile){
+  const next=g4Filled.indexOf(null);if(next===-1)return;
+  g4Filled[next]={ch,ti:tile.dataset.ti};
+  tile.classList.add('used');renderBlanks();
+  if(g4Filled.indexOf(null)===-1) checkSpell();
+}
+
+function removeLetter(idx){
+  const f=g4Filled[idx];if(!f)return;
+  g4Filled[idx]=null;
+  document.querySelector(`.ltr-tile[data-ti="${f.ti}"]`)?.classList.remove('used');
+  renderBlanks();
+}
+
+function checkSpell(){
+  const typed=g4Filled.map(f=>f.ch).join('');
+  const target=SPELL_NUMBERS[g4LIdx].word;
+  if(typed===target){
+    stopSpellTimer();
+    playSound('ok');speak(target);
+    addStars(1,window.innerWidth/2,window.innerHeight/3);
+    document.querySelectorAll('.blank').forEach(b=>b.style.animation='popOk .5s');
+    setTimeout(()=>{g4Phase='test';renderSpell();},1100);
+  }else{
+    playSound('no');
+    const bank=document.getElementById('sp-bank');
+    if(bank) bank.querySelectorAll('.ltr-tile').forEach(t=>t.style.pointerEvents='none');
+    const blanks=document.querySelectorAll('.blank');
+    blanks.forEach((b,i)=>{
+      if(g4Filled[i]){
+        if(g4Filled[i].ch===target[i]){b.style.color='var(--green)';b.style.borderBottomColor='var(--green)';}
+        else{b.classList.add('err');b.style.animation='shake .4s';}
+      }
+    });
+    if(g4ErrorTimer) clearTimeout(g4ErrorTimer);
+    g4ErrorTimer=setTimeout(()=>{
+      g4ErrorTimer=null;
+      g4Filled=new Array(g4Blanks.length).fill(null);
+      const bank2=document.getElementById('sp-bank');
+      if(bank2) bank2.querySelectorAll('.ltr-tile').forEach(t=>{t.classList.remove('used');t.style.pointerEvents='';});
+      renderBlanks();
+    },3000);
+  }
+}
+
+function checkSpellTest(btn,selected,correct){
+  document.querySelectorAll('.sp-test-btn').forEach(b=>b.onclick=null);
+  if(selected===correct){
+    btn.classList.add('correct');playSound('ok');
+    addStars(2,window.innerWidth/2,window.innerHeight/3);speak(correct);
+    setTimeout(()=>{g4LIdx++;g4Phase='learn';renderSpell();},1100);
+  }else{
+    btn.classList.add('wrong');playSound('no');
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      document.querySelectorAll('.sp-test-btn').forEach(b=>{
+        if(b.textContent.trim()===correct) b.classList.add('hint-hl');
+        b.onclick=()=>checkSpellTest(b,b.textContent.trim(),correct);
+      });
+    },700);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 7: FINAL QUIZ
+// ══════════════════════════════════
+function initFQ(){
+  fqIdx=0;fqOk=0;
+  // Build quiz bank dynamically from random numbers
+  const pool=numPool(20);
+  const qs=[];
+  // Listen type: TTS number -> pick numeral
+  for(let i=0;i<3;i++){
+    const correct=pool[i];
+    const wrongs=new Set([correct]);
+    while(wrongs.size<4){const w=Math.floor(Math.random()*100);if(!wrongs.has(w)) wrongs.add(w);}
+    qs.push({type:'listen',word:numberToWord(correct),correct:String(correct),
+      opts:shuffle([...wrongs].map(String)),zh:'听数字，选出正确的'});
+  }
+  // Word match: numeral -> pick English word
+  for(let i=3;i<5;i++){
+    const n=pool[i]%99+2; // 2-100
+    const word=numberToWord(n);
+    const wrongs=new Set([word]);
+    while(wrongs.size<4){const rn=Math.floor(Math.random()*99)+2;wrongs.add(numberToWord(rn));}
+    qs.push({type:'wordmatch',num:n,word:word,correct:word,
+      opts:shuffle([...wrongs]),zh:'这个数字的英文是？'});
+  }
+  // Number line / before-after
+  for(let i=5;i<8;i++){
+    const n=pool[i];
+    const wrongs=new Set([String(n)]);
+    while(wrongs.size<4){const w=Math.max(0,Math.min(100,n+(Math.floor(Math.random()*7)-3)));if(!wrongs.has(String(w))) wrongs.add(String(w));}
+    const beforeAfter=Math.random()<.5?'before':'after';
+    const targetN=beforeAfter==='before'?n-1:n+1;
+    const qWord=beforeAfter==='before'?'在 '+n+' 前面是？':'在 '+n+' 后面是？';
+    qs.push({type:'order',zh:qWord,correct:String(targetN),
+      opts:shuffle([...wrongs])});
+  }
+  fqQs=qs.map(q=>({...q,opts:shuffle([...q.opts])}));
+  renderFQ();
+}
+
+function renderFQ(){
+  if(fqIdx>=fqQs.length){
+    const bonus=fqOk*2;addStars(bonus);
+    const msg=fqOk>=7?`完美！测验 ${fqOk}/${fqQs.length}！🏆🌟`:`完成测验！答对 ${fqOk}/${fqQs.length} 题！`;
+    showFB(msg,fqOk>=7?'🏆':'👏',()=>goTo(8));return;
+  }
+  const q=fqQs[fqIdx];
+  document.getElementById('fq-prog').textContent=`第 ${fqIdx+1} 题，共 ${fqQs.length} 题  ✅ ${fqOk}`;
+  const area=document.getElementById('fq-area');area.innerHTML='';
+  const prompt=document.createElement('div');prompt.className='g-prompt';prompt.style.maxWidth='490px';
+
+  if(q.type==='listen'){
+    prompt.innerHTML=`<div style="font-size:1rem;color:#777;margin-bottom:8px;">${q.zh}</div>
+      <button class="btn btn-bl" style="font-size:1.05rem;padding:12px 24px;" onclick="speak('${q.word}')">🔊 听数字</button>`;
+    area.appendChild(prompt);
+    const grid=mkGrid2col();area.appendChild(grid);
+    q.opts.forEach(opt=>{
+      const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
+    });
+    setTimeout(()=>speak(q.word),450);
+  }else if(q.type==='wordmatch'){
+    prompt.innerHTML=`<div style="font-size:3.5rem;font-weight:bold;color:var(--purple);margin-bottom:8px;">${q.num}</div>
+      <div style="font-size:1rem;color:var(--dark);">${q.zh}</div>`;
+    area.appendChild(prompt);
+    const grid=mkGrid2col();area.appendChild(grid);
+    q.opts.forEach(opt=>{
+      const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
+    });
+  }else{
+    prompt.innerHTML=`<div style="font-size:1rem;color:var(--dark);margin-bottom:8px;">${q.zh}</div>`;
+    area.appendChild(prompt);
+    const grid=mkGrid2col();area.appendChild(grid);
+    q.opts.forEach(opt=>{
+      const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
+    });
+  }
+}
+
+function mkGrid2col(){
+  const g=document.createElement('div');
+  g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:490px;';
+  return g;
+}
+function mkMoBtn(txt,fn){const b=document.createElement('button');b.className='mo-ch-btn';b.textContent=txt;b.onclick=fn;return b;}
+
+function checkFQ(btn,sel,correct,grid){
+  grid.querySelectorAll('button').forEach(b=>b.onclick=null);
+  if(sel===correct){
+    btn.classList.add('correct');playSound('ok');
+    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    fqOk++;setTimeout(()=>{fqIdx++;renderFQ();},800);
+  }else{
+    btn.classList.add('wrong');playSound('no');
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      grid.querySelectorAll('button').forEach(b=>{
+        if(b.textContent===correct) b.classList.add('hint-hl');
+        b.onclick=()=>checkFQ(b,b.textContent,correct,grid);
+      });
+    },700);
+  }
+}
+
+// ══════════════════════════════════
+// SCREEN 8: CELEBRATION
+// ══════════════════════════════════
+function showCelebration(){
+  document.getElementById('cel-stars').textContent=`⭐ ${stars} 颗星星！`;
+  document.getElementById('mascot').textContent='🐔';
+  confetti();
+  speak('Congratulations! You can count from zero to one hundred! Great job!',.85);
+}
+function celebrateClick(el){
+  el.textContent='🌟';setTimeout(()=>el.textContent='🏆',400);
+  confetti();speak('You are a number champion!');
+}
+function resetAll(){
+  stars=0;localStorage.setItem('xx_nm_stars','0');
+  document.getElementById('star-counter').textContent='⭐ 0';
+  document.getElementById('mascot').textContent='🐣';
+  showScreen(0);updatePB(0);
+}
+
+// ══════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════
+function confetti(){
+  const cv=document.getElementById('confetti-canvas');
+  const ctx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const colors=['#FF6B9D','#FFD93D','#5B5FEF','#6BCB77','#3BA5F7','#FF9A3C'];
+  const ps=[];
+  for(let i=0;i<130;i++)ps.push({
+    x:Math.random()*cv.width,y:Math.random()*cv.height-cv.height,
+    w:Math.random()*10+5,h:Math.random()*6+3,c:colors[Math.floor(Math.random()*colors.length)],
+    vx:(Math.random()-.5)*4,vy:Math.random()*4+2,rot:Math.random()*360,vr:(Math.random()-.5)*8
+  });
+  let f=0;
+  (function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{
+      ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.07;
+    });
+    f++;if(f<200) requestAnimationFrame(draw);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+// ══════════════════════════════════
+// FEEDBACK OVERLAY & MASCOT
+// ══════════════════════════════════
+function showFB(msg,icon,cb){
+  const ov=document.getElementById('fb-overlay');
+  ov.innerHTML=`<div style="font-size:3rem;">${icon}</div><div style="margin-top:8px;">${msg}</div>`;
+  ov.classList.add('show');
+  if(icon==='🎉'||icon==='🌟'||icon==='🏆') confetti();
+  setTimeout(()=>{ov.classList.remove('show');if(cb) setTimeout(cb,150);},1900);
+}
+const MASCOT_LINES=['加油！兴兴最棒！💪','你学得很好！🌟','继续努力，快完成了！🎯','英语超级棒！😄','再坚持一下！🚀','你真厉害！🌈'];
+let mIdx=0;
+function mascotTalk(){showFB(MASCOT_LINES[mIdx++%6],'🐣',null);}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('star-counter').textContent='⭐ '+stars;
+  window._onWhisperReady=updateAIBadge;
+  updateAIBadge();
+});
+</script>
+<script type="module">
+console.log('[Whisper] Importing library...');
+let _pipeline=null, _importErr=null;
+try{
+  const mod=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js');
+  _pipeline=mod.pipeline;
+  // Load models from self-hosted 七牛 CDN (no CORS, no GFW)
+  if(mod.env){
+    mod.env.remoteHost='https://jtest.jiguang.cn/english/models';
+    mod.env.remotePathTemplate='{model}';
+    mod.env.allowLocalModels=false;
+    console.log('[Whisper] Using self-hosted CDN: jtest.jiguang.cn');
+  }
+  console.log('[Whisper] Library loaded, ready for pipeline');
+}catch(e){
+  _importErr=e;
+  console.error('[Whisper] Import failed:',e.message);
+}
+
+window._loadWhisper=async function(onProgress){
+  if(_importErr) throw _importErr;
+  if(!_pipeline) throw new Error('Library not loaded yet, try again');
+  const pipe=await _pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{
+    progress_callback:(p)=>{
+      if(onProgress)onProgress(p);
+      if(p.status==='progress')console.log(`[Whisper] Download: ${p.file||'?'} ${Math.round(p.progress||0)}%`);
+      else console.log('[Whisper] Status:',p.status,p);
+    }
+  });
+  window._whisperPipe=pipe;
+  console.log('[Whisper] Model ready!');
+  return pipe;
+};
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('../sw.js',{scope:'/english/'})
+    .then(r=>console.log('SW registered:',r.scope))
+    .catch(e=>console.log('SW registration failed:',e));
+}
+</script>
+</body>
+</html>

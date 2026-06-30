@@ -29,7 +29,9 @@ const dirname = env.QINIU_DIRNAME;
 const mac = new qiniu.auth.digest.Mac(ak, sk);
 const config = new qiniu.conf.Config();
 
-function collectHtmlFiles(dir, base = '') {
+const DEPLOY_FILES = ['sw.js', 'manifest.json', 'icon.svg'];
+
+function collectDeployFiles(dir, base = '') {
   const results = [];
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const e of entries) {
@@ -37,21 +39,29 @@ function collectHtmlFiles(dir, base = '') {
     const full = path.join(dir, e.name);
     const rel = base ? `${base}/${e.name}` : e.name;
     if (e.isDirectory()) {
-      results.push(...collectHtmlFiles(full, rel));
-    } else if (e.name.endsWith('.html')) {
+      results.push(...collectDeployFiles(full, rel));
+    } else if (e.name.endsWith('.html') || DEPLOY_FILES.includes(e.name)) {
       results.push({ localPath: full, relativePath: rel });
     }
   }
   return results;
 }
 
-function uploadFile(localPath, key) {
+function getMimeType(filename) {
+  if (filename.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (filename.endsWith('.js')) return 'application/javascript; charset=utf-8';
+  if (filename.endsWith('.json')) return 'application/json; charset=utf-8';
+  if (filename.endsWith('.svg')) return 'image/svg+xml';
+  return 'application/octet-stream';
+}
+
+function uploadFile(localPath, key, mimeType) {
   return new Promise((resolve, reject) => {
     const putPolicy = new qiniu.rs.PutPolicy({ scope: `${bk}:${key}` });
     const token = putPolicy.uploadToken(mac);
     const formUploader = new qiniu.form_up.FormUploader(config);
     const putExtra = new qiniu.form_up.PutExtra();
-    putExtra.mimeType = 'text/html';
+    putExtra.mimeType = mimeType;
     formUploader.putFile(token, key, localPath, putExtra, (err, body, info) => {
       if (err) return reject(err);
       if (info.statusCode === 200) {
@@ -76,16 +86,27 @@ function refreshCdn(urls) {
 }
 
 async function main() {
-  console.log('📦 收集 HTML 文件...');
-  const files = collectHtmlFiles(root);
+  // Auto-version the service worker
+  const swPath = path.join(root, 'sw.js');
+  if (fs.existsSync(swPath)) {
+    const now = new Date();
+    const ts = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+    let swContent = fs.readFileSync(swPath, 'utf-8');
+    swContent = swContent.replace(/const CACHE_VERSION = 'v\d{8}-\d{4}'/, `const CACHE_VERSION = 'v${ts}'`);
+    fs.writeFileSync(swPath, swContent, 'utf-8');
+    console.log(`🔖 SW 缓存版本已更新: v${ts}`);
+  }
+
+  console.log('📦 收集部署文件...');
+  const files = collectDeployFiles(root);
   files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 
   if (files.length === 0) {
-    console.log('  ⚠️  没有找到 HTML 文件');
+    console.log('  ⚠️  没有找到部署文件');
     return;
   }
 
-  console.log(`  找到 ${files.length} 个 HTML 文件:\n`);
+  console.log(`  找到 ${files.length} 个文件:\n`);
   const urls = [];
   for (const f of files) {
     const key = `${dirname}/${f.relativePath}`.replace(/\\/g, '/');
@@ -97,7 +118,8 @@ async function main() {
   console.log(`\n🚀 开始上传到七牛 CDN (bucket: ${bk})...\n`);
   for (const f of files) {
     const key = `${dirname}/${f.relativePath}`.replace(/\\/g, '/');
-    await uploadFile(f.localPath, key);
+    const mimeType = getMimeType(f.relativePath);
+    await uploadFile(f.localPath, key, mimeType);
   }
 
   console.log(`\n🔄 刷新 CDN 缓存...`);

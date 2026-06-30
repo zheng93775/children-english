@@ -14,6 +14,7 @@ lessons/           ← 每个主题一个 HTML 文件
   classroom.html    ← 已完成：My Classroom（8 屏，教室物品 8 个单词）
   schoolbag.html    ← 已完成：My Schoolbag（8 屏，文具 12 个单词）
   verbs.html        ← 已完成：My Actions（8 屏，动作动词 9 个单词 + 7 句短句）
+  numbers.html      ← 已完成：Let's Count!（9 屏，0-100 数字 + 随机题库 + 数水果/数字填空新玩法）
 scripts/
   deploy.mjs        ← CDN 部署脚本
 package.json       ← 项目配置 + 七牛 CDN 配置

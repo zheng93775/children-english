@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FF6B9D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>兴兴学英语</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -182,6 +186,14 @@ const courses = [
     from: "#FF9A3C",
     to: "#FF6B9D",
   },
+  {
+    emoji: "🔢",
+    en: "Let's Count!",
+    zh: "数字学习",
+    href: "lessons/numbers.html",
+    from: "#5B5FEF",
+    to: "#3BA5F7",
+  },
 ];
 
 const grid = document.getElementById("grid");
@@ -198,6 +210,13 @@ courses.forEach(c => {
   `;
   grid.appendChild(a);
 });
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{scope:'/english/'})
+    .then(r=>console.log('SW registered:',r.scope))
+    .catch(e=>console.log('SW registration failed:',e));
+}
 </script>
 </body>
 </html>
