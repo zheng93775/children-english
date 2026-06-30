@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v20260630-1308';
+const CACHE_VERSION = 'v20260630-1324';
 const CACHE_NAME = `english-lessons-${CACHE_VERSION}`;
 const SCOPE = '/english/';
 
@@ -7,6 +7,9 @@ const FILES_TO_CACHE = [
   `${SCOPE}index.html`,
   `${SCOPE}manifest.json`,
   `${SCOPE}icon.svg`,
+  `${SCOPE}icon-192.png`,
+  `${SCOPE}icon-512.png`,
+  `${SCOPE}icon-180.png`,
   `${SCOPE}lessons/birthday.html`,
   `${SCOPE}lessons/classroom.html`,
   `${SCOPE}lessons/schoolbag.html`,

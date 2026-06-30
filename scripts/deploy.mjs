@@ -29,7 +29,7 @@ const dirname = env.QINIU_DIRNAME;
 const mac = new qiniu.auth.digest.Mac(ak, sk);
 const config = new qiniu.conf.Config();
 
-const DEPLOY_FILES = ['sw.js', 'manifest.json', 'icon.svg'];
+const DEPLOY_FILES = ['sw.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 function collectDeployFiles(dir, base = '') {
   const results = [];

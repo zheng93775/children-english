@@ -235,9 +235,10 @@ body{
 
 /* ── FINAL QUIZ ───────────────────────── */
 .mo-ch-btn{
-  padding:13px 8px;border:3px solid #E0D0FF;background:#fff;
-  border-radius:15px;font-size:1rem;font-weight:bold;cursor:pointer;
+  padding:14px 10px;border:3px solid #E0D0FF;background:#fff;
+  border-radius:15px;font-size:1.15rem;font-weight:bold;cursor:pointer;
   color:var(--purple);transition:all .15s;box-shadow:0 3px 8px rgba(0,0,0,.06);
+  word-break:break-word;hyphens:auto;min-height:52px;
 }
 .mo-ch-btn:active{transform:scale(.94);}
 .mo-ch-btn.correct{background:#E8FFE8;border-color:var(--green);}
@@ -418,7 +419,7 @@ body{
 <!-- SCREEN 5: NUMBER LINE PUZZLE -->
 <div class="screen" id="screen-5">
   <div class="sec-title">🧩 游戏三：数字填空</div>
-  <div class="instr">🔍 看看数字序列，? 的位置应该是什么数字？连续答对 6 次就过关！</div>
+  <div class="instr">🔍 看看数字序列，? 的位置对应的英文单词是？连续答对 6 次就过关！</div>
   <div class="g-prompt">
     <div class="score-disp" id="g3-score">连续进度：○ ○ ○ ○ ○ ○</div>
   </div>
@@ -831,7 +832,7 @@ function renderNC(){
 function speakNumber(){speak(numberToWord(ncPool[ncIdx]));}
 function numCardNext(){
   if(ncIdx<ncPool.length-1){ncIdx++;renderNC();}
-  else{addStars(3);showFB('太棒了！学完12个数字！⭐⭐⭐','🎉',()=>goTo(2));}
+  else{addStars(8);showFB('太棒了！学完12个数字！⭐⭐⭐','🎉',()=>goTo(2));}
 }
 function numCardPrev(){if(ncIdx>0){ncIdx--;renderNC();}}
 
@@ -843,7 +844,7 @@ function initG1(){
 }
 function renderG1(){
   if(g1Streak>=G1_TARGET){
-    addStars(3);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;
+    addStars(8);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;
   }
   if(g1QIdx>=g1Pool.length){g1Pool=g1Pool.concat(numPool(20));}
   g1ErrThisQ=0;
@@ -906,7 +907,7 @@ function checkG1After(btn,selected,correct,grid){
 function initG2(){g2Streak=0;renderG2();}
 function renderG2(){
   if(g2Streak>=G2_TARGET){
-    addStars(3);showFB(`连续答对 ${G2_TARGET} 次！单词配对小达人！🏆`,'🌟',()=>goTo(4));return;
+    addStars(8);showFB(`连续答对 ${G2_TARGET} 次！单词配对小达人！🏆`,'🌟',()=>goTo(4));return;
   }
   g2CurrentN=Math.floor(Math.random()*99)+2; // 2-100
   const correctWord=numberToWord(g2CurrentN);
@@ -1078,8 +1079,8 @@ function phraseMatch(got,expected){
 }
 
 function getPhraseFeedback(score){
-  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:3,level:6};
-  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:3,level:5};
+  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:2,level:6};
+  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:2,level:5};
   if(score>=0.55)return{msg:'🌟🌟 说得很好！继续加油！',stars:2,level:4};
   if(score>=0.40)return{msg:'🌟 读对了！再多练练会更好！',stars:1,level:3};
   if(score>=0.20)return{msg:'💪 快到了！再听一遍跟着说！',stars:0,level:2};
@@ -1123,7 +1124,7 @@ function redoRecording(){
 function phraseNext(){
   resetMicArea();
   if(phIdx<PHRASE_TEMPLATES.length-1){phIdx++;renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
-  else{showFB('所有句子完成！太厉害了！🎉','🏆',()=>goTo(5));}
+  else{addStars(3);showFB('所有句子完成！太厉害了！🎉','🏆',()=>goTo(5));}
 }
 
 function updateAIBadge(){
@@ -1140,7 +1141,7 @@ function updateAIBadge(){
 function initG3(){g3Streak=0;renderG3();}
 function renderG3(){
   if(g3Streak>=G3_TARGET){
-    addStars(3);showFB(`连续答对 ${G3_TARGET} 次！数字顺序小天才！🏆`,'🌟',()=>goTo(6));return;
+    addStars(7);showFB(`连续答对 ${G3_TARGET} 次！数字顺序小天才！🏆`,'🌟',()=>goTo(6));return;
   }
   // Pick a random segment of 7 numbers
   const start=Math.floor(Math.random()*88); // 0-87, so max is 93
@@ -1154,7 +1155,7 @@ function renderG3(){
   const dots=Array.from({length:G3_TARGET},(_,i)=>
     `<span style="font-size:1.5rem;color:${i<g3Streak?'var(--yellow)':'#DDD'}">${i<g3Streak?'⭐':'○'}</span>`
   ).join('');
-  document.getElementById('g3-score').innerHTML=`🔢 数字序列找缺失  连续进度：${dots}`;
+  document.getElementById('g3-score').innerHTML=`🔢 选英文填空  连续进度：${dots}`;
   lineEl.innerHTML='';
   segment.forEach((n,i)=>{
     const tile=document.createElement('div');
@@ -1178,7 +1179,8 @@ function renderG3(){
   const choices=document.getElementById('g3-choices');choices.innerHTML='';
   opts.forEach(opt=>{
     const btn=document.createElement('button');btn.className='ch-btn';
-    btn.innerHTML=`<span>${opt}</span><span class="ch-lbl">${numberToWord(opt)}</span>`;
+    btn.style.fontSize='1.25rem';btn.style.padding='16px 10px';
+    btn.innerHTML=`<span>${numberToWord(opt)}</span>`;
     btn.dataset.n=opt;btn.onclick=()=>checkG3(btn,opt,choices);choices.appendChild(btn);
   });
   // Show the missing number line in a second row for clarity
@@ -1353,7 +1355,7 @@ function checkSpellTest(btn,selected,correct){
     setTimeout(()=>{
       g4TestIdx++;
       if(g4TestIdx>=g4TestQueue.length){
-        if(g4WrongSet.size===0){addStars(2);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;}
+        if(g4WrongSet.size===0){addStars(3);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;}
         g4LearnList=[...g4WrongSet];g4WrongSet=new Set();g4LearnIdx=0;
         showFB(`${g4LearnList.length}个词再练一次~ 💪`,'📝',()=>{g4Phase='retryLearn';renderSpell();});return;
       }
@@ -1373,40 +1375,42 @@ function checkSpellTest(btn,selected,correct){
 }
 
 // ══════════════════════════════════
-// SCREEN 7: FINAL QUIZ
+// SCREEN 7: FINAL QUIZ (all English words, all play audio)
 // ══════════════════════════════════
 function initFQ(){
   fqIdx=0;fqOk=0;
-  // Build quiz bank dynamically from random numbers
   const pool=numPool(20);
   const qs=[];
-  // Listen type: TTS number -> pick numeral
+  // Type 1: Listen → pick English word (TTS plays number word, options are English words)
   for(let i=0;i<3;i++){
     const correct=pool[i];
-    const wrongs=new Set([correct]);
-    while(wrongs.size<4){const w=Math.floor(Math.random()*100);if(!wrongs.has(w)) wrongs.add(w);}
-    qs.push({type:'listen',word:numberToWord(correct),correct:String(correct),
-      opts:shuffle([...wrongs].map(String)),zh:'听数字，选出正确的'});
+    const word=numberToWord(correct);
+    const wrongs=new Set([word]);
+    while(wrongs.size<4){const rn=Math.floor(Math.random()*99)+2;wrongs.add(numberToWord(rn));}
+    qs.push({type:'listen',word,correct:word,
+      opts:shuffle([...wrongs]),zh:'🔊 听英文数字，选出正确的单词'});
   }
-  // Word match: numeral -> pick English word
+  // Type 2: See digit → pick English word (play TTS too)
   for(let i=3;i<5;i++){
-    const n=pool[i]%99+2; // 2-100
+    const n=pool[i]%99+2;
     const word=numberToWord(n);
     const wrongs=new Set([word]);
     while(wrongs.size<4){const rn=Math.floor(Math.random()*99)+2;wrongs.add(numberToWord(rn));}
-    qs.push({type:'wordmatch',num:n,word:word,correct:word,
-      opts:shuffle([...wrongs]),zh:'这个数字的英文是？'});
+    qs.push({type:'wordmatch',num:n,word,correct:word,
+      opts:shuffle([...wrongs]),zh:`👀 这个数字的英文单词是？`});
   }
-  // Number line / before-after
+  // Type 3: Number sequence → pick English word of missing number (play TTS too)
   for(let i=5;i<8;i++){
-    const n=pool[i];
-    const wrongs=new Set([String(n)]);
-    while(wrongs.size<4){const w=Math.max(0,Math.min(100,n+(Math.floor(Math.random()*7)-3)));if(!wrongs.has(String(w))) wrongs.add(String(w));}
-    const beforeAfter=Math.random()<.5?'before':'after';
-    const targetN=beforeAfter==='before'?n-1:n+1;
-    const qWord=beforeAfter==='before'?'在 '+n+' 前面是？':'在 '+n+' 后面是？';
-    qs.push({type:'order',zh:qWord,correct:String(targetN),
-      opts:shuffle([...wrongs])});
+    const start=Math.floor(Math.random()*88);
+    const hideIdx=1+Math.floor(Math.random()*5);
+    const targetN=start+hideIdx;
+    const word=numberToWord(targetN);
+    const segment=[];
+    for(let j=0;j<7;j++) segment.push(start+j);
+    const wrongs=new Set([word]);
+    while(wrongs.size<4){const rn=Math.floor(Math.random()*99)+2;wrongs.add(numberToWord(rn));}
+    qs.push({type:'order',segment,hideIdx,answer:targetN,word,correct:word,
+      opts:shuffle([...wrongs]),zh:'🔢 找出？位置的英文单词'});
   }
   fqQs=qs.map(q=>({...q,opts:shuffle([...q.opts])}));
   renderFQ();
@@ -1414,7 +1418,7 @@ function initFQ(){
 
 function renderFQ(){
   if(fqIdx>=fqQs.length){
-    const bonus=fqOk*2;addStars(bonus);
+    addStars(3);
     const msg=fqOk>=7?`完美！测验 ${fqOk}/${fqQs.length}！🏆🌟`:`完成测验！答对 ${fqOk}/${fqQs.length} 题！`;
     showFB(msg,fqOk>=7?'🏆':'👏',()=>goTo(8));return;
   }
@@ -1424,29 +1428,40 @@ function renderFQ(){
   const prompt=document.createElement('div');prompt.className='g-prompt';prompt.style.maxWidth='490px';
 
   if(q.type==='listen'){
-    prompt.innerHTML=`<div style="font-size:1rem;color:#777;margin-bottom:8px;">${q.zh}</div>
-      <button class="btn btn-bl" style="font-size:1.05rem;padding:12px 24px;" onclick="speak('${q.word}')">🔊 听数字</button>`;
+    prompt.innerHTML=`<div style="font-size:1.05rem;color:var(--dark);margin-bottom:10px;">${q.zh}</div>
+      <button class="btn btn-bl" style="font-size:1.05rem;padding:12px 24px;" onclick="speak('${q.word}')">🔊 再听一次</button>`;
     area.appendChild(prompt);
     const grid=mkGrid2col();area.appendChild(grid);
     q.opts.forEach(opt=>{
       const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
     });
-    setTimeout(()=>speak(q.word),450);
+    setTimeout(()=>speak(q.word),500);
   }else if(q.type==='wordmatch'){
-    prompt.innerHTML=`<div style="font-size:3.5rem;font-weight:bold;color:var(--purple);margin-bottom:8px;">${q.num}</div>
-      <div style="font-size:1rem;color:var(--dark);">${q.zh}</div>`;
+    prompt.innerHTML=`<div style="font-size:3.5rem;font-weight:bold;color:var(--purple);margin-bottom:4px;">${q.num}</div>
+      <div style="font-size:1rem;color:var(--dark);margin-bottom:8px;">${q.zh}</div>
+      <button class="btn btn-bl" style="font-size:1rem;padding:8px 20px;" onclick="speak('${q.word}')">🔊 听发音</button>`;
     area.appendChild(prompt);
     const grid=mkGrid2col();area.appendChild(grid);
     q.opts.forEach(opt=>{
       const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
     });
+    setTimeout(()=>speak(q.word),500);
   }else{
-    prompt.innerHTML=`<div style="font-size:1rem;color:var(--dark);margin-bottom:8px;">${q.zh}</div>`;
+    const seqHtml=q.segment.map((n,j)=>{
+      if(j===q.hideIdx) return '<div class="num-tile missing">?</div>';
+      const near=[q.hideIdx-1,q.hideIdx+1,0,6];
+      const hidden=near.includes(j)?'':'style="visibility:hidden"';
+      return `<div class="num-tile" ${hidden}>${n}</div>`;
+    }).join('');
+    prompt.innerHTML=`<div style="font-size:1.05rem;color:var(--dark);margin-bottom:10px;">${q.zh}</div>
+      <div class="num-line">${seqHtml}</div>
+      <button class="btn btn-bl" style="font-size:1rem;padding:8px 20px;margin-top:8px;" onclick="speak('${q.word}')">🔊 听缺失数字的发音</button>`;
     area.appendChild(prompt);
     const grid=mkGrid2col();area.appendChild(grid);
     q.opts.forEach(opt=>{
       const b=mkMoBtn(opt,()=>checkFQ(b,opt,q.correct,grid));grid.appendChild(b);
     });
+    setTimeout(()=>speak(q.word),600);
   }
 }
 
@@ -1479,7 +1494,7 @@ function checkFQ(btn,sel,correct,grid){
 // SCREEN 8: CELEBRATION
 // ══════════════════════════════════
 function showCelebration(){
-  document.getElementById('cel-stars').textContent=`⭐ ${stars} 颗星星！`;
+  document.getElementById('cel-stars').textContent=`⭐ ${stars} / 100 颗星星！`;
   document.getElementById('mascot').textContent='🐔';
   confetti();
   speak('Congratulations! You can count from zero to one hundred! Great job!',.85);

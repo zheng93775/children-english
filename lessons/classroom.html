@@ -532,7 +532,7 @@ function renderVocab(){
 function speakVocab(){speak(VOCAB[vIdx].word);}
 function vocabNext(){
   if(vIdx<VOCAB.length-1){vIdx++;renderVocab();}
-  else{addStars(3);showFB('太棒了！学完8个单词！⭐⭐⭐','🎉',()=>goTo(2));}
+  else{addStars(9);showFB('太棒了！学完8个单词！⭐⭐⭐','🎉',()=>goTo(2));}
 }
 function vocabPrev(){if(vIdx>0){vIdx--;renderVocab();}}
 
@@ -541,7 +541,7 @@ function vocabPrev(){if(vIdx>0){vIdx--;renderVocab();}}
 // ══════════════════════════════════
 function initG1(){g1Queue=shuffle([...VOCAB]);g1QIdx=0;g1Streak=0;g1ErrThisQ=0;renderG1();}
 function renderG1(){
-  if(g1Streak>=G1_TARGET){addStars(3);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;}
+  if(g1Streak>=G1_TARGET){addStars(15);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;}
   if(g1QIdx>=g1Queue.length)g1Queue=g1Queue.concat(shuffle([...VOCAB]));
   g1ErrThisQ=0;
   const q=g1Queue[g1QIdx];
@@ -612,7 +612,7 @@ function renderG2Grid(){
 function renderG2Question(){
   clearInterval(g2Timer);g2Timer=null;
   if(g2QIdx>=g2Queue.length){
-    addStars(2);showFB('寻宝游戏完成！太厉害了！🏆','🌟',()=>goTo(4));return;
+    addStars(9);showFB('寻宝游戏完成！太厉害了！🏆','🌟',()=>goTo(4));return;
   }
   const v=g2Queue[g2QIdx];
   document.getElementById('g2-question').innerHTML=
@@ -758,8 +758,8 @@ function phraseMatch(got,expected){
   return e.length?e.filter(w=>g.has(w)).length/e.length:0;
 }
 function getPhraseFeedback(score){
-  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:3,level:6};
-  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:3,level:5};
+  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:2,level:6};
+  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:2,level:5};
   if(score>=0.55)return{msg:'🌟🌟 说得很好！继续加油！',stars:2,level:4};
   if(score>=0.40)return{msg:'🌟 读对了！再多练练会更好！',stars:1,level:3};
   if(score>=0.20)return{msg:'💪 快到了！再听一遍跟着说！',stars:0,level:2};
@@ -800,7 +800,7 @@ function showPhraseDone(msg,btnText){
 function redoRecording(){resetMicArea();setTimeout(()=>playPhrase(.78),350);}
 function phraseNext(){
   phIdx++;
-  if(phIdx>=PHRASES.length){addStars(2);showFB('对话全部学完！真棒！🌟','🌟',()=>goTo(5));return;}
+  if(phIdx>=PHRASES.length){addStars(9);showFB('对话全部学完！真棒！🌟','🌟',()=>goTo(5));return;}
   renderPhrase();setTimeout(()=>playPhrase(.78),400);
 }
 
@@ -862,7 +862,7 @@ function checkSpellTest(btn,selected,correct){
     setTimeout(()=>{
       g3TestIdx++;
       if(g3TestIdx>=g3TestQueue.length){
-        if(g3WrongSet.size===0){addStars(3);showFB('拼写游戏完成！你是拼写小达人！⭐⭐⭐','🌟',()=>goTo(6));return;}
+        if(g3WrongSet.size===0){addStars(5);showFB('拼写游戏完成！你是拼写小达人！⭐⭐⭐','🌟',()=>goTo(6));return;}
         g3LearnList=[...g3WrongSet];g3WrongSet=new Set();g3LearnIdx=0;
         showFB(`${g3LearnList.length}个词再练一次~ 💪`,'📝',()=>{g3Phase='retryLearn';renderSpell();});return;
       }
@@ -945,7 +945,7 @@ function initFQ(){
 }
 function renderFQ(){
   if(fqIdx>=fqQs.length){
-    const bonus=fqOk*2;addStars(bonus);
+    addStars(9);
     const msg=fqOk>=7?`完美！测验 ${fqOk}/8！🏆🌟`:`完成测验！答对 ${fqOk}/8 题！`;
     showFB(msg,fqOk>=7?'🏆':'👏',()=>goTo(7));return;
   }
@@ -1005,7 +1005,7 @@ function checkFQ(btn,sel,correct,grid){
 // SCREEN 7: CELEBRATION
 // ══════════════════════════════════
 function showCelebration(){
-  document.getElementById('cel-stars').textContent=`⭐ ${stars} 颗星星！`;
+  document.getElementById('cel-stars').textContent=`⭐ ${stars} / 100 颗星星！`;
   document.getElementById('mascot').textContent='🎓';
   confetti();
   speak('Congratulations! You are a classroom champion! Well done Xingxing!',.88);
