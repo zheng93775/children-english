@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v20260630-1002';
+const CACHE_VERSION = 'v20260630-1308';
 const CACHE_NAME = `english-lessons-${CACHE_VERSION}`;
 const SCOPE = '/english/';
 

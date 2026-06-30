@@ -407,8 +407,6 @@ body{
   </div>
   <div id="ph-after" style="display:none;flex-direction:column;align-items:center;gap:12px;">
     <div id="ph-after-msg" style="font-size:1rem;color:var(--purple);font-weight:bold;text-align:center;"></div>
-    <div id="ph-play-row" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;"></div>
-    <div id="ph-ai-result" style="font-size:.82rem;color:#999;min-height:16px;text-align:center;"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
       <button class="btn btn-gr btn-lg" id="ph-next-btn" onclick="phraseNext()">我读对了！✅</button>
       <button class="btn btn-or" onclick="redoRecording()" style="font-size:1.1rem;padding:14px 24px;">再试一次 🔄</button>
@@ -576,11 +574,12 @@ const G2_TARGET=6;
 let g3Streak=0,g3Answer=0;
 const G3_TARGET=6;
 // G4: Spelling
-let g4LIdx=0,g4Phase='learn',g4Filled=[],g4Blanks=[];
+let g4LearnIdx=0,g4Phase='learn',g4Filled=[],g4Blanks=[];
+let g4LearnList=[],g4TestQueue=[],g4TestIdx=0,g4WrongSet=new Set();
 let g4SpeakTimer=null,g4SpeakCount=0,g4ErrorTimer=null;
 // Phrases + recording
-let phIdx=0,phCurrent={},phNumVal=0;
-let phRecorder=null,phAudioChunks=[],phRecordedBlob=null,phRecordedUrl=null,phRecording=false,phMicStream=null;
+let phIdx=0,phCurrent={},phNumVal=0,phAttempts=0;
+let phRecorder=null,phAudioChunks=[],phRecordedBlob=null,phRecording=false,phMicStream=null;
 // Final quiz
 let fqIdx=0,fqOk=0,fqQs=[];
 let audioCtx=null;
@@ -655,7 +654,6 @@ function cleanupTimers(){
     phRecording=false;
   }
   if(phMicStream){phMicStream.getTracks().forEach(t=>t.stop());phMicStream=null;}
-  if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);phRecordedUrl=null;}
 }
 function showScreen(n){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -955,7 +953,7 @@ function checkG2(btn,selected,choices){
 // ══════════════════════════════════
 // SCREEN 4: NUMBER SENTENCES + MIC
 // ══════════════════════════════════
-function initPhrases(){phIdx=0;renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
+function initPhrases(){phIdx=0;phAttempts=0;window._onWhisperReady=updateAIBadge;updateAIBadge();renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
 
 function buildPhrase(tmpl){
   const n=tmpl.min+Math.floor(Math.random()*(tmpl.max-tmpl.min+1));
@@ -964,6 +962,7 @@ function buildPhrase(tmpl){
 }
 
 function renderPhraseFull(){
+  phAttempts=0;
   phCurrent=buildPhrase(PHRASE_TEMPLATES[phIdx]);
   phNumVal=phCurrent.numN;
   document.getElementById('ph-char').textContent=phCurrent.char;
@@ -978,140 +977,151 @@ function renderPhraseFull(){
     let cls='ph-dot';if(i<phIdx)cls+=' done';if(i===phIdx)cls+=' active';
     return `<div class="${cls}"></div>`;
   }).join('');
-  resetRecordingUI();
+  resetMicArea();
 }
 
-function playPhrase(speed){
-  if(!phCurrent.en)return;
-  speak(phCurrent.en,speed);
-}
+function playPhrase(speed){if(!phCurrent.en)return;speak(phCurrent.en,speed);}
 
-function resetRecordingUI(){
+function resetMicArea(){
   if(phRecorder&&phRecorder.state==='recording'){phRecorder.stop();phRecording=false;}
-  if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);phRecordedUrl=null;}
   document.getElementById('ph-mic-btn').classList.remove('recording');
-  document.getElementById('ph-mic-btn').textContent='🎤';
+  document.getElementById('ph-mic-btn').textContent='🎤';document.getElementById('ph-mic-btn').disabled=false;
+  document.getElementById('ph-mic-btn').style.animation='';
+  document.querySelectorAll('.mic-ring').forEach(r=>r.classList.remove('active'));
   document.getElementById('ph-mic-status').textContent='👆 点击麦克风开始跟读';
   document.getElementById('ph-after').style.display='none';
   document.getElementById('ph-after-msg').textContent='';
-  document.getElementById('ph-play-row').innerHTML='';
-  document.getElementById('ph-ai-result').textContent='';
   phRecordedBlob=null;
 }
 
 async function toggleRecording(){
-  const micBtn=document.getElementById('ph-mic-btn');
-  const status=document.getElementById('ph-mic-status');
-  if(phRecording){stopRecording();return;}
+  const btn=document.getElementById('ph-mic-btn');
+  if(!phRecording){
+    btn.disabled=true;btn.textContent='⏳';
+    btn.style.animation='none';void btn.offsetWidth;
+    btn.style.animation='pulse 0.5s ease-in-out infinite';
+    setMicStatus('🎤 正在打开麦克风...');
+    try{
+      phMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      phRecorder=new MediaRecorder(phMicStream,{mimeType:'audio/webm'});
+      phAudioChunks=[];
+      phRecorder.ondataavailable=e=>{if(e.data.size>0)phAudioChunks.push(e.data);};
+      phRecorder.onstop=onPhRecordingDone;
+      phRecorder.start();phRecording=true;
+      btn.textContent='⏹';btn.disabled=false;btn.style.animation='';btn.classList.add('recording');
+      document.querySelectorAll('.mic-ring').forEach(r=>r.classList.add('active'));
+      setMicStatus('🔴 录音中... 再次点击结束');
+    }catch(e){
+      btn.disabled=false;btn.textContent='🎤';btn.style.animation='';
+      setMicStatus('❌ 无法录音 — 直接继续');
+      showPhraseDone('');
+    }
+  }else{
+    if(phRecorder&&phRecorder.state==='recording')phRecorder.stop();
+    phRecording=false;
+    btn.textContent='🎤';btn.disabled=true;btn.style.animation='';btn.classList.remove('recording');
+    document.querySelectorAll('.mic-ring').forEach(r=>r.classList.remove('active'));
+    setMicStatus('⏳ 播放对比中...');
+  }
+}
+
+async function onPhRecordingDone(){
+  phRecording=false;
+  phRecordedBlob=new Blob(phAudioChunks,{type:'audio/webm'});
+  const blob=phRecordedBlob,capIdx=phIdx;
+  const PEND=Symbol();let wRes=PEND;
+  const wProm=(window._whisperPipe&&typeof window._whisperPipe==='function'?runWhisper(blob,capIdx):Promise.resolve(null)).then(s=>{wRes=s;return s;});
+  await doPlayback(capIdx,blob);
+  if(wRes===PEND)setMicStatus('🤔 正在分析你的发音...');
+  applyFeedback(await wProm);
+}
+
+function doPlayback(idx,blob){
+  const phrase=PHRASE_TEMPLATES[idx];
+  return new Promise(res=>{
+    const fallback=setTimeout(res,15000);
+    setMicStatus('🔊 播放标准语音...');
+    const built=buildPhrase(phrase);
+    speak(built.en,.78,()=>{
+      setTimeout(()=>{
+        setMicStatus('🎤 播放你的录音...');
+        if(!blob){clearTimeout(fallback);res();return;}
+        const url=URL.createObjectURL(blob);
+        const a=new Audio(url);
+        a.play().then(()=>{
+          a.onended=()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();};
+          a.onerror=()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();};
+        }).catch(()=>{clearTimeout(fallback);URL.revokeObjectURL(url);res();});
+      },400);
+    });
+  });
+}
+
+async function runWhisper(blob,idx){
+  if(!window._whisperPipe||typeof window._whisperPipe!=='function')return null;
+  const url=URL.createObjectURL(blob);
   try{
-    phMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    phRecorder=new MediaRecorder(phMicStream,{mimeType:'audio/webm'});
-    phAudioChunks=[];
-    phRecorder.ondataavailable=e=>{if(e.data.size>0)phAudioChunks.push(e.data);};
-    phRecorder.onstop=()=>{
-      phRecording=false;
-      micBtn.classList.remove('recording');micBtn.textContent='🎤';
-      phRecordedBlob=new Blob(phAudioChunks,{type:'audio/webm'});
-      if(phMicStream){phMicStream.getTracks().forEach(t=>t.stop());phMicStream=null;}
-      if(phRecordedUrl){URL.revokeObjectURL(phRecordedUrl);}
-      phRecordedUrl=URL.createObjectURL(phRecordedBlob);
-      showAfterRecordUI();
-      tryAIRecognition();
-    };
-    phRecorder.start();phRecording=true;
-    micBtn.classList.add('recording');micBtn.textContent='⏺️';
-    status.textContent='🎙️ 正在录音... 再点一下停止';
-    setTimeout(()=>{if(phRecording) stopRecording();},6000);
-  }catch(e){
-    status.textContent='❌ 无法录音，请授权麦克风';
-    console.error(e);
-  }
-}
-
-function stopRecording(){
-  if(phRecorder&&phRecorder.state==='recording'){
-    phRecorder.stop();
-  }
-}
-
-function playMyRecording(){
-  if(phRecordedUrl){
-    const a=new Audio(phRecordedUrl);
-    a.play().catch(()=>{});
-  }
-}
-
-function showAfterRecordUI(){
-  const after=document.getElementById('ph-after');
-  const msg=document.getElementById('ph-after-msg');
-  const playRow=document.getElementById('ph-play-row');
-  const status=document.getElementById('ph-mic-status');
-  after.style.display='flex';
-  msg.textContent='✅ 录音完成！先听听自己读的，再和标准音对比~';
-  playRow.innerHTML=`
-    <button class="btn btn-bl" onclick="playMyRecording()" style="font-size:1rem;padding:10px 20px;">🔊 听我的录音</button>
-    <button class="btn btn-pu" onclick="playPhrase(.78)" style="font-size:1rem;padding:10px 20px;">🔊 听标准发音</button>
-  `;
-  document.getElementById('ph-ai-result').textContent='';
-  status.textContent='👆 对比听听，觉得读对了就点"我读对了"！';
-  document.getElementById('ph-next-btn').style.display='';
-}
-
-async function tryAIRecognition(){
-  const badge=document.getElementById('ph-ai-badge');
-  const aiResult=document.getElementById('ph-ai-result');
-  if(!window._whisperPipe||typeof window._whisperPipe!=='function'){
-    aiResult.textContent='';
-    return;
-  }
-  const expected=phCurrent.en.toLowerCase().replace(/[^a-z\s]/g,'').trim();
-  badge.textContent='🤖 AI 正在听你读的...';
-  try{
-    const audioCtx2=new(window.AudioContext||window.webkitAudioContext)();
-    const arrayBuffer=await phRecordedBlob.arrayBuffer();
-    const audioBuffer=await audioCtx2.decodeAudioData(arrayBuffer);
-    const offlineCtx=new OfflineAudioContext(1,audioBuffer.duration*16000,16000);
-    const source=offlineCtx.createBufferSource();source.buffer=audioBuffer;
-    source.connect(offlineCtx.destination);source.start();
-    const rendered=await offlineCtx.startRendering();
-    const floatData=rendered.getChannelData(0);
-    const result=await Promise.race([
-      window._whisperPipe(floatData,{language:'en',task:'transcribe'}),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),20000))
-    ]);
-    const got=(result?.text||'').toLowerCase().replace(/[^a-z\s]/g,'').trim();
-    const score=phraseMatch(got,expected);
-    console.log('[Whisper] expected:',expected,'/ got:',got,'/ score:',score.toFixed(3));
-    badge.textContent='🤖 AI 分析完成';
-    // Bonus stars for good AI score
-    if(score>=.85){aiResult.textContent='🏆 AI评分：完美！+1⭐';aiResult.style.color='var(--green)';addStars(1);}
-    else if(score>=.55){aiResult.textContent='🌟 AI评分：很好！+1⭐';aiResult.style.color='var(--green)';addStars(1);}
-    else if(score>=.40){aiResult.textContent='👍 AI评分：读对了';aiResult.style.color='var(--blue)';}
-    else{aiResult.textContent='💪 AI评分：可以再练练~';aiResult.style.color='#FF9A3C';}
-  }catch(e){
-    console.warn('[Whisper] recognition error:',e.message);
-    badge.textContent='⚠️ AI 未响应';
-    aiResult.textContent='';
-  }
+    const r=await Promise.race([window._whisperPipe(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),20000))]);
+    try{URL.revokeObjectURL(url);}catch(_){}
+    const phrase=PHRASE_TEMPLATES[idx];
+    const built=buildPhrase(phrase);
+    const score=phraseMatch(r.text,built.en);
+    console.log(`[Whisper] expected: "${built.en}" | got: "${r.text.trim()}" | score: ${score.toFixed(2)}`);
+    return score;
+  }catch(e){try{URL.revokeObjectURL(url);}catch(_){}return null;}
 }
 
 function phraseMatch(got,expected){
-  const expectedWords=new Set(expected.split(/\s+/));
-  const gotWords=got.split(/\s+/);
-  if(gotWords.length===0)return 0;
-  let matches=0;
-  for(const w of gotWords){if(expectedWords.has(w))matches++;}
-  return matches/Math.max(expectedWords.size,gotWords.length);
+  const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+  const g=new Set(norm(got));const e=norm(expected);
+  return e.length?e.filter(w=>g.has(w)).length/e.length:0;
+}
+
+function getPhraseFeedback(score){
+  if(score>=0.85)return{msg:'🏆🌟🌟🌟 完美！你的英语超厉害！',stars:3,level:6};
+  if(score>=0.70)return{msg:'🌟🌟🌟 说得太棒啦！几乎满分！',stars:3,level:5};
+  if(score>=0.55)return{msg:'🌟🌟 说得很好！继续加油！',stars:2,level:4};
+  if(score>=0.40)return{msg:'🌟 读对了！再多练练会更好！',stars:1,level:3};
+  if(score>=0.20)return{msg:'💪 快到了！再听一遍跟着说！',stars:0,level:2};
+  return{msg:'🎧 先听清楚，再慢慢跟读！',stars:0,level:1};
+}
+
+function applyFeedback(score){
+  if(score===null||score===undefined){
+    showPhraseDone('✅ 对比完成！','我读对了 →');return;
+  }
+  const fb=getPhraseFeedback(score);
+  if(fb.stars>0)addStars(fb.stars);
+  if(fb.level===6)confetti();
+  if(fb.level<=2){
+    phAttempts++;
+    if(phAttempts>=3){
+      showPhraseDone('💪 练了3遍了，继续加油！','我学会了 →');
+    }else{
+      setMicStatus(fb.msg+' (第'+phAttempts+'遍)');
+      setTimeout(()=>redoRecording(),2200);return;
+    }
+  }else{
+    showPhraseDone(fb.msg,'我读对了 →');
+  }
+}
+
+function setMicStatus(msg){document.getElementById('ph-mic-status').textContent=msg;}
+
+function showPhraseDone(msg,btnText){
+  document.getElementById('ph-after-msg').textContent=msg;
+  document.getElementById('ph-after').style.display='flex';
+  document.getElementById('ph-mic-area').style.display='none';
+  document.getElementById('ph-next-btn').textContent=btnText||'我读对了 →';
 }
 
 function redoRecording(){
-  resetRecordingUI();
-  document.getElementById('ph-mic-status').textContent='👆 再试一次，点击麦克风跟读';
+  resetMicArea();
+  setTimeout(()=>playPhrase(.78),350);
 }
 
 function phraseNext(){
-  addStars(1); // self-eval always gives at least 1 star
-  resetRecordingUI();
+  resetMicArea();
   if(phIdx<PHRASE_TEMPLATES.length-1){phIdx++;renderPhraseFull();setTimeout(()=>playPhrase(.78),550);}
   else{showFB('所有句子完成！太厉害了！🎉','🏆',()=>goTo(5));}
 }
@@ -1203,42 +1213,51 @@ function checkG3(btn,selected,choices){
 // ══════════════════════════════════
 // SCREEN 6: GAME 4 – SPELL NUMBERS 1-10
 // ══════════════════════════════════
-function initG4(){g4LIdx=0;g4Phase='learn';g4Filled=[];g4Blanks=[];renderSpell();}
+function initG4(){g4LearnList=SPELL_NUMBERS.map((_,i)=>i);g4LearnIdx=0;g4WrongSet=new Set();g4Phase='learn';renderSpell();}
 function renderSpell(){
-  if(g4LIdx>=SPELL_NUMBERS.length){
-    addStars(2);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;
-  }
   clearInterval(g4SpeakTimer);g4SpeakTimer=null;g4SpeakCount=0;
-  const lesson=SPELL_NUMBERS[g4LIdx];
-  if(g4Phase==='learn'){
-    g4Blanks=lesson.word.split('');g4Filled=new Array(g4Blanks.length).fill(null);
-    document.getElementById('g4-instr').textContent='学习：参照上方单词，按顺序点击字母！';
-    document.getElementById('g4-score').textContent=
-      `第 ${g4LIdx+1} / ${SPELL_NUMBERS.length} 个数字 — 📖 拼写学习`;
-    const refHtml=lesson.word.split('').map(c=>`<div class="sp-ref-ltr">${c}</div>`).join('');
-    document.getElementById('spell-box').innerHTML=`
-      <div class="sp-emoji">${lesson.n}</div>
-      <div class="sp-zh">${numberToZH(lesson.n)}</div>
-      <div style="font-size:.8rem;color:var(--purple);margin-bottom:5px;">参考单词：</div>
-      <div class="sp-ref">${refHtml}</div>
-      <div style="font-size:.8rem;color:#bbb;margin-bottom:10px;">👆 按顺序点击下方字母</div>
-      <div class="blanks" id="sp-blanks"></div>
-      <div class="ltr-bank" id="sp-bank"></div>
-    `;
-    renderBlanks();renderBank(lesson.word);
-    speak(lesson.word,.82,()=>startSpellTimer(lesson.word));
-  }else{
+  if(g4Phase==='learn'||g4Phase==='retryLearn'){
+    if(g4LearnIdx>=g4LearnList.length){
+      g4Phase='test';g4TestQueue=shuffle([...g4LearnList]);g4TestIdx=0;
+      const lesson=SPELL_NUMBERS[g4TestQueue[0]];
+      document.getElementById('g4-instr').textContent='测试：选出正确的拼写！';
+      document.getElementById('g4-score').textContent=`第 ${g4TestIdx+1} / ${g4TestQueue.length} 个数字 — 拼写测试 🎯`;
+      const opts=shuffle([...lesson.testOpts]);
+      document.getElementById('spell-box').innerHTML=`
+        <div class="sp-emoji">${lesson.n}</div>
+        <div class="sp-zh">${numberToZH(lesson.n)}</div>
+        <div style="font-size:1rem;color:var(--dark);font-weight:bold;margin:10px 0;">哪个单词是正确的？</div>
+        <div class="sp-test-grid">${opts.map(opt=>`<button class="sp-test-btn" onclick="checkSpellTest(this,'${opt}','${lesson.word}')">${opt}</button>`).join('')}</div>
+      `;
+      speak(lesson.word);
+    }else{
+      const lesson=SPELL_NUMBERS[g4LearnList[g4LearnIdx]];
+      g4Blanks=lesson.word.split('');g4Filled=new Array(g4Blanks.length).fill(null);
+      document.getElementById('g4-instr').textContent='学习：参照上方单词，按顺序点击字母！';
+      document.getElementById('g4-score').textContent=`第 ${g4LearnIdx+1} / ${g4LearnList.length} 个数字 — 📖 拼写学习`;
+      const refHtml=lesson.word.split('').map(c=>`<div class="sp-ref-ltr">${c}</div>`).join('');
+      document.getElementById('spell-box').innerHTML=`
+        <div class="sp-emoji">${lesson.n}</div>
+        <div class="sp-zh">${numberToZH(lesson.n)}</div>
+        <div style="font-size:.8rem;color:var(--purple);margin-bottom:5px;">参考单词：</div>
+        <div class="sp-ref">${refHtml}</div>
+        <div style="font-size:.8rem;color:#bbb;margin-bottom:10px;">👆 按顺序点击下方字母</div>
+        <div class="blanks" id="sp-blanks"></div>
+        <div class="ltr-bank" id="sp-bank"></div>
+      `;
+      renderBlanks();renderBank(lesson.word);
+      speak(lesson.word,.82,()=>startSpellTimer(lesson.word));
+    }
+  }else if(g4Phase==='test'){
+    const lesson=SPELL_NUMBERS[g4TestQueue[g4TestIdx]];
     document.getElementById('g4-instr').textContent='测试：选出正确的拼写！';
-    document.getElementById('g4-score').textContent=
-      `第 ${g4LIdx+1} / ${SPELL_NUMBERS.length} 个数字 — 拼写测试 🎯`;
+    document.getElementById('g4-score').textContent=`第 ${g4TestIdx+1} / ${g4TestQueue.length} 个数字 — 拼写测试 🎯`;
     const opts=shuffle([...lesson.testOpts]);
     document.getElementById('spell-box').innerHTML=`
       <div class="sp-emoji">${lesson.n}</div>
       <div class="sp-zh">${numberToZH(lesson.n)}</div>
       <div style="font-size:1rem;color:var(--dark);font-weight:bold;margin:10px 0;">哪个单词是正确的？</div>
-      <div class="sp-test-grid">${opts.map(opt=>
-        `<button class="sp-test-btn" onclick="checkSpellTest(this,'${opt}','${lesson.word}')">${opt}</button>`
-      ).join('')}</div>
+      <div class="sp-test-grid">${opts.map(opt=>`<button class="sp-test-btn" onclick="checkSpellTest(this,'${opt}','${lesson.word}')">${opt}</button>`).join('')}</div>
     `;
     speak(lesson.word);
   }
@@ -1297,13 +1316,13 @@ function removeLetter(idx){
 
 function checkSpell(){
   const typed=g4Filled.map(f=>f.ch).join('');
-  const target=SPELL_NUMBERS[g4LIdx].word;
+  const target=SPELL_NUMBERS[g4LearnList[g4LearnIdx]].word;
   if(typed===target){
     stopSpellTimer();
     playSound('ok');speak(target);
     addStars(1,window.innerWidth/2,window.innerHeight/3);
     document.querySelectorAll('.blank').forEach(b=>b.style.animation='popOk .5s');
-    setTimeout(()=>{g4Phase='test';renderSpell();},1100);
+    setTimeout(()=>{g4LearnIdx++;renderSpell();},1100);
   }else{
     playSound('no');
     const bank=document.getElementById('sp-bank');
@@ -1331,8 +1350,17 @@ function checkSpellTest(btn,selected,correct){
   if(selected===correct){
     btn.classList.add('correct');playSound('ok');
     addStars(2,window.innerWidth/2,window.innerHeight/3);speak(correct);
-    setTimeout(()=>{g4LIdx++;g4Phase='learn';renderSpell();},1100);
+    setTimeout(()=>{
+      g4TestIdx++;
+      if(g4TestIdx>=g4TestQueue.length){
+        if(g4WrongSet.size===0){addStars(2);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;}
+        g4LearnList=[...g4WrongSet];g4WrongSet=new Set();g4LearnIdx=0;
+        showFB(`${g4LearnList.length}个词再练一次~ 💪`,'📝',()=>{g4Phase='retryLearn';renderSpell();});return;
+      }
+      renderSpell();
+    },1100);
   }else{
+    g4WrongSet.add(g4TestQueue[g4TestIdx]);
     btn.classList.add('wrong');playSound('no');
     setTimeout(()=>{
       btn.classList.remove('wrong');
