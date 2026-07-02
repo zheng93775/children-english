@@ -10,7 +10,7 @@
 
 ## 词汇数据
 
-7 个单词，每个配 Emoji（助记）：
+**10 个单词**：7 个星期词 + 3 个时间词（today / yesterday / tomorrow）
 
 | 单词 | Emoji | 中文 | 拼写难度 |
 |------|-------|------|---------|
@@ -21,6 +21,11 @@
 | Friday | 🎉 | 周五 | ★★ |
 | Saturday | ⚽ | 周六 | ★★★ |
 | Sunday | ☀️ | 周日 | ★★ |
+| today | 🌟 | 今天 | ★★ |
+| yesterday | ⬅️ | 昨天 | ★★★ |
+| tomorrow | ➡️ | 明天 | ★★★ |
+
+词汇卡分两组展示：第一组（7 天），第二组（today / yesterday / tomorrow）
 
 ---
 
@@ -31,18 +36,19 @@
 - 副标题：一周七天，英语说！
 - 吉祥物 🐣 + 大按钮"开始学习"
 
-### Screen 1 — 词汇卡（+7 ⭐）
-- 题型：Vocab Cards
+### Screen 1 — 词汇卡（+10 ⭐）
+- 题型：Vocab Cards（两组）
+- 第一组（7 天，每卡 1⭐）：Mon → Tue → Wed → Thu → Fri → Sat → Sun
+- 第二组（时间词，每卡 1⭐）：today → yesterday → tomorrow
 - 逐卡展示：大 Emoji + 英文单词 + 中文释义 + TTS 朗读
-- 顺序：Mon → Tue → Wed → Thu → Fri → Sat → Sun
-- 看完全部 7 张卡奖励 7 星（每卡 1 星）
+- 看完全部 10 张卡奖励 10 星
 - 按钮：上一张 / 下一张，最后一张变"全部学完！🎉"
 
-### Screen 2 — 听音选图（+10 ⭐）
-- 题型：Listen & Choose
-- TTS 播放星期名 → 4 个 Emoji 选项（含中文标注）
-- 连续答对 7 次通关（streak 机制，答错不加但可继续）
-- 每答对得 1 星，最多 10 星（streak 连续 7 次额外 +3 星）
+### Screen 2 — 听音选图（+8 ⭐）
+- 题型：Listen & Choose（词库含 10 个词）
+- TTS 播放单词 → 4 个 Emoji 选项（含中文标注）
+- 连续答对 8 次通关（streak 机制）
+- 每答对得 1 星，最多 8 星
 - 答错 2 次后高亮正确答案
 
 ### Screen 3 — 一周转盘排序（+8 ⭐）
@@ -108,8 +114,8 @@
 
 | 屏 | 题型 | 星星 |
 |----|------|------|
-| 1 | Vocab Cards | 7 |
-| 2 | Listen & Choose | 10 |
+| 1 | Vocab Cards | 10 |
+| 2 | Listen & Choose | 8 |
 | 3 | Click-Order | 8 |
 | 4 | Phrase Recording | 25 |
 | 5 | Scenario MC | 10 |
@@ -164,5 +170,5 @@ Screen 3 是本课唯一的新题型，逻辑简单：
 ## AGENTS.md 更新
 
 ```
-  days.html         ← 待完成：Days of the Week（9 屏，7 个星期词 + 3 类对话）
+  days.html         ← 待完成：Days of the Week（9 屏，10 个词：7星期+today/yesterday/tomorrow，3类对话）
 ```
