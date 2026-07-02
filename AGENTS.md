@@ -17,6 +17,7 @@ lessons/           ← 每个主题一个 HTML 文件
   numbers.html      ← 已完成：Let's Count!（9 屏，0-100 数字 + 随机题库 + 数水果/数字填空新玩法）
   math.html         ← 已完成：Math Words（9 屏，8 个数学词汇 + 随机加减法对话）
   days.html         ← 已完成：Days of the Week（9 屏，10 个词：7星期+today/yesterday/tomorrow，3类对话）
+  rooms.html        ← 已完成：Rooms in the School（9 屏，8 个房间词+活动词，句型 There is a.../I...in the...）
 scripts/
   deploy.mjs        ← CDN 部署脚本
 package.json       ← 项目配置 + 七牛 CDN 配置
