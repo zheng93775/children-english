@@ -18,6 +18,7 @@ lessons/           ← 每个主题一个 HTML 文件
   math.html         ← 已完成：Math Words（9 屏，8 个数学词汇 + 随机加减法对话）
   days.html         ← 已完成：Days of the Week（9 屏，10 个词：7星期+today/yesterday/tomorrow，3类对话）
   rooms.html        ← 已完成：Rooms in the School（9 屏，8 个房间词+活动词，句型 There is a.../I...in the...）
+  school-actions.html ← 已完成：School Actions（9 屏，12 个动作词，Simon Says 新题型，100 星）
 scripts/
   deploy.mjs        ← CDN 部署脚本
 package.json       ← 项目配置 + 七牛 CDN 配置
