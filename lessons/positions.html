@@ -748,6 +748,105 @@ function phNext(sc,phrases,idx){
     renderPh(sc);
   }
 }
+
+// ── S6: Spelling — 8 words × 2⭐ + 4⭐ bonus = 20 ────────────────────
+let spLearnList=[],spLearnIdx=0,spCursor=0;
+let spTestQueue=[],spTestIdx=0,spWrong=new Set();
+let spEarned=new Set(),spTestLocked=false;
+
+function initSpell(){
+  spLearnList=[0,1,2,3,4,5,6,7];spLearnIdx=0;spCursor=0;
+  spTestQueue=shuffle([0,1,2,3,4,5,6,7]);spTestIdx=0;
+  spWrong=new Set();spEarned=new Set();spTestLocked=false;
+  document.getElementById('sp-phase').textContent='拼写阶段 ✏️';
+  document.getElementById('sp-learn').style.display='flex';
+  document.getElementById('sp-test').style.display='none';
+  renderSpLearn();
+}
+function renderSpLearn(){
+  spCursor=0;
+  const wi=spLearnList[spLearnIdx];
+  const sw=SPELL_WORDS[wi];
+  document.getElementById('sp-em').textContent=sw.emoji;
+  document.getElementById('sp-hint').textContent=sw.zh;
+  const slots=document.getElementById('sp-slots');slots.innerHTML='';
+  for(let i=0;i<sw.word.length;i++){
+    const s=document.createElement('div');s.className='sp-slot';s.id='sp-s'+i;slots.appendChild(s);
+  }
+  const tiles=document.getElementById('sp-tiles');tiles.innerHTML='';
+  shuffle(sw.word.split('')).forEach((ch,i)=>{
+    const t=document.createElement('button');t.className='sp-tile';t.textContent=ch.toUpperCase();t.id='sp-t'+i;
+    t._ch=ch;t.onclick=function(){spTileClick(this,wi)};tiles.appendChild(t);
+  });
+  speak(sw.word);
+}
+function spTileClick(tile,wi){
+  if(tile.classList.contains('used'))return;
+  const sw=SPELL_WORDS[wi];
+  if(tile._ch.toLowerCase()!==sw.word[spCursor].toLowerCase()){
+    beep(220,'sawtooth',0.2);tile.classList.add('shake');
+    const sl=document.getElementById('sp-s'+spCursor);if(sl)sl.classList.add('shake');
+    setTimeout(()=>{tile.classList.remove('shake');if(sl)sl.classList.remove('shake')},400);
+    return;
+  }
+  tile.classList.add('used');
+  const sl=document.getElementById('sp-s'+spCursor);
+  sl.textContent=tile._ch.toUpperCase();sl.classList.add('filled');
+  spCursor++;
+  if(spCursor>=sw.word.length){
+    for(let i=0;i<sw.word.length;i++)document.getElementById('sp-s'+i).classList.add('correct-s');
+    beep(880);
+    if(!spEarned.has(wi)){spEarned.add(wi);addStars(2,window.innerWidth/2,300)}
+    speak(sw.word);
+    const t=setTimeout(()=>{
+      spLearnIdx++;spCursor=0;
+      if(spLearnIdx>=spLearnList.length)startSpTest();
+      else renderSpLearn();
+    },1200);_timers.push(t);
+  }
+}
+function startSpTest(){
+  document.getElementById('sp-phase').textContent='测试阶段 🧪';
+  document.getElementById('sp-learn').style.display='none';
+  document.getElementById('sp-test').style.display='flex';
+  spTestIdx=0;spTestLocked=false;renderSpTest();
+}
+function renderSpTest(){
+  if(spTestIdx>=spTestQueue.length){
+    if(spWrong.size===0){
+      addStars(4,window.innerWidth/2,200);
+      showFB('🎉 拼写全掌握！+4⭐',()=>goTo(7));return;
+    }
+    spLearnList=[...spWrong];spTestQueue=shuffle([...spWrong]);
+    spWrong=new Set();spLearnIdx=0;spTestIdx=0;spCursor=0;
+    document.getElementById('sp-phase').textContent='重练阶段 🔄';
+    document.getElementById('sp-test').style.display='none';
+    document.getElementById('sp-learn').style.display='flex';
+    renderSpLearn();return;
+  }
+  const wi=spTestQueue[spTestIdx];const sw=SPELL_WORDS[wi];
+  document.getElementById('sp-test-em').textContent=sw.emoji;
+  document.getElementById('sp-test-hint').textContent=sw.zh+' — 选出正确的拼写';
+  const opts=document.getElementById('sp-test-opts');opts.innerHTML='';
+  spTestLocked=false;
+  shuffle([...sw.opts]).forEach(o=>{
+    const b=document.createElement('button');b.className='sp-test-opt';b.textContent=o;
+    b.onclick=()=>spTestPick(b,o===sw.word,wi);opts.appendChild(b);
+  });
+  speak(sw.word);
+}
+function spTestPick(btn,correct,wi){
+  if(spTestLocked)return;spTestLocked=true;
+  if(correct){
+    btn.classList.add('correct');beep(880);
+    const t=setTimeout(()=>{spTestLocked=false;spTestIdx++;renderSpTest()},700);_timers.push(t);
+  } else {
+    btn.classList.add('wrong');beep(220,'sawtooth',0.2);
+    spWrong.add(wi);
+    document.querySelectorAll('.sp-test-opt').forEach(b=>{if(b.textContent===SPELL_WORDS[wi].word)b.classList.add('correct')});
+    const t=setTimeout(()=>{spTestLocked=false;spTestIdx++;renderSpTest()},1500);_timers.push(t);
+  }
+}
 </script>
 
 <script type="module">
