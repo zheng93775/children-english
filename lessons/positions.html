@@ -847,6 +847,105 @@ function spTestPick(btn,correct,wi){
     const t=setTimeout(()=>{spTestLocked=false;spTestIdx++;renderSpTest()},1500);_timers.push(t);
   }
 }
+
+// ── S7: Final Quiz — 7×2⭐ + 1×1⭐ = 15 ─────────────────────────────
+let fqIdx=0,fqLocked=false,fqQs=[];
+function initFQ(){
+  fqIdx=0;fqLocked=false;
+  // types: 'listen' (TTS→emoji scene), 'scene' (emoji→EN word), 'fill' (ZH→EN word)
+  fqQs=[
+    {type:'listen',q:'听到的是哪个位置？',           target:0,opts:shuffle([0,2,4,7]),stars:2},
+    {type:'listen',q:'听到的是哪个位置？',           target:8,opts:shuffle([6,7,8,9]),stars:2},
+    {type:'scene', q:'Where is the cat? 选正确的词', target:1,opts:shuffle([1,0,3,5]),stars:2},
+    {type:'scene', q:'Where is the cat? 选正确的词', target:9,opts:shuffle([9,2,5,6]),stars:2},
+    {type:'fill',  q:'在里面 — 是哪个？',            target:4,opts:shuffle([4,5,8,2]),stars:2},
+    {type:'fill',  q:'在两箱之间 — 是哪个？',        target:8,opts:shuffle([7,8,6,9]),stars:2},
+    {type:'fill',  q:'在后面 — 是哪个？',            target:2,opts:shuffle([2,3,1,0]),stars:2},
+    {type:'fill',  q:'在上方 — 是哪个？',            target:9,opts:shuffle([0,9,4,7]),stars:1},
+  ];
+  renderFQ();
+}
+function renderFQ(){
+  const q=fqQs[fqIdx];
+  document.getElementById('fq-progress').textContent='第'+(fqIdx+1)+'题 / 共'+fqQs.length+'题';
+  fqLocked=false;
+  const sp=document.getElementById('fq-speaker');
+  sp.style.display=q.type==='listen'?'block':'none';
+  if(q.type==='listen'){const t=setTimeout(()=>speak(VOCAB[q.target].en),300);_timers.push(t)}
+  // scene type: show the target emoji scene IN the question area
+  if(q.type==='scene'){
+    document.getElementById('fq-q').innerHTML=
+      '<div style="font-size:2rem;white-space:pre-line;margin-bottom:4px">'+VOCAB[q.target].em+'</div>'+
+      '<div>'+q.q+'</div>';
+  } else {
+    document.getElementById('fq-q').textContent=q.q;
+  }
+  const opts=document.getElementById('fq-opts');opts.innerHTML='';
+  q.opts.forEach(vi=>{
+    const v=VOCAB[vi];const b=document.createElement('button');b.className='fq-opt';
+    if(q.type==='listen'){
+      // TTS heard → pick matching emoji scene + Chinese
+      b.innerHTML='<div class="fq-em" style="white-space:pre-line;font-size:1.4rem;line-height:1.4">'+v.em+'</div><div>'+v.zh+'</div>';
+    } else if(q.type==='scene'){
+      // emoji shown in question → pick English word
+      b.innerHTML='<div style="font-size:0.95rem;font-weight:700">'+v.en+'</div><div style="font-size:0.8rem;color:#888">'+v.zh+'</div>';
+    } else {
+      // fill (ZH→EN): pick emoji scene + English
+      b.innerHTML='<div class="fq-em" style="white-space:pre-line;font-size:1.4rem;line-height:1.4">'+v.em+'</div><div>'+v.en+'</div>';
+    }
+    b.onclick=()=>fqPick(b,vi===q.target,q.stars);opts.appendChild(b);
+  });
+}
+function fqPlay(){speak(VOCAB[fqQs[fqIdx].target].en)}
+function fqPick(btn,correct,starVal){
+  if(fqLocked)return;fqLocked=true;
+  if(correct){
+    btn.classList.add('correct');beep(880);
+    addStars(starVal,btn.getBoundingClientRect().left+30,btn.getBoundingClientRect().top+20);
+    const t=setTimeout(()=>{
+      fqIdx++;
+      if(fqIdx>=fqQs.length){showFB('🏆 测验完成！',()=>showCel())}
+      else renderFQ();
+    },700);_timers.push(t);
+  } else {
+    btn.classList.add('wrong');beep(220,'sawtooth',0.2);
+    setTimeout(()=>{btn.classList.remove('wrong');fqLocked=false},500);
+  }
+}
+
+// ── S8: Celebration ──────────────────────────────────────────────────────
+function showCel(){
+  cleanupTimers();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s8').classList.add('active');
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('cel-score').textContent=stars+' / 100 ⭐';
+  launchConfetti();
+}
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const cols=['#4DC8F0','#FFD93D','#6BCB77','#845EC2','#FF9A3C'];
+  const pieces=Array.from({length:140},()=>({
+    x:Math.random()*canvas.width,y:-10,
+    w:7+Math.random()*10,h:4+Math.random()*8,
+    c:cols[rand(0,cols.length-1)],r:Math.random()*360,
+    vx:(Math.random()-0.5)*4,vy:1.5+Math.random()*3.5,vr:(Math.random()-0.5)*6,
+  }));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.vy+=0.05;
+    });
+    if(pieces.some(p=>p.y<canvas.height+20))requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  requestAnimationFrame(draw);
+}
 </script>
 
 <script type="module">
