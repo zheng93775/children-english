@@ -909,7 +909,7 @@ function fqPick(btn,correct,starVal){
     },700);_timers.push(t);
   } else {
     btn.classList.add('wrong');beep(220,'sawtooth',0.2);
-    setTimeout(()=>{btn.classList.remove('wrong');fqLocked=false},500);
+    const t=setTimeout(()=>{btn.classList.remove('wrong');fqLocked=false},500);_timers.push(t);
   }
 }
 
