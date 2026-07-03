@@ -613,6 +613,141 @@ function handleLC(btn,correct){
     const t3=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t3);
   }
 }
+
+// ── S4 & S5: Phrase Recording — 5 phrases × max 3⭐ = 15 each ──────────
+let phIdx1=0,phAttempts1=0;
+let phIdx2=0,phAttempts2=0;
+let phRecording=false,phRecorder=null,phChunks=[];
+
+function updateBadge(sc){
+  const el=document.getElementById('ph'+sc+'-badge');if(!el)return;
+  if(window._whisperPipe===undefined)el.textContent='🤖 模型加载中…';
+  else if(window._whisperPipe===null)el.textContent='🤖 降级模式（✅对比）';
+  else el.textContent='🤖 AI识别就绪 ✅';
+}
+window._onWhisperReady=()=>{updateBadge(1);updateBadge(2)};
+
+function initPh1(){phIdx1=0;phAttempts1=0;renderPh(1);updateBadge(1)}
+function initPh2(){phIdx2=0;phAttempts2=0;renderPh(2);updateBadge(2)}
+function speak1(){speak(PHRASES_A[phIdx1].en,0.8)}
+function speak2(){speak(PHRASES_B[phIdx2].en,0.8)}
+function toggleZh(id){const el=document.getElementById(id);el.style.display=el.style.display==='none'?'block':'none'}
+
+function renderPh(sc){
+  const phrases=sc===1?PHRASES_A:PHRASES_B;
+  const idx=sc===1?phIdx1:phIdx2;
+  const p=phrases[idx];
+  document.getElementById('ph'+sc+'-idx').textContent='第'+(idx+1)+'句 / 共'+phrases.length+'句';
+  document.getElementById('ph'+sc+'-visual').textContent=p.em;
+  document.getElementById('ph'+sc+'-text').textContent=p.en;
+  document.getElementById('ph'+sc+'-zh').textContent=p.zh;
+  document.getElementById('ph'+sc+'-zh').style.display='none';
+  document.getElementById('ph'+sc+'-result').textContent='';
+  document.getElementById('ph'+sc+'-after').innerHTML='';
+  if(sc===1)phAttempts1=0;else phAttempts2=0;
+  const rb=document.getElementById('ph'+sc+'-rec-btn');
+  rb.innerHTML='🎙️';rb.classList.remove('pulse');rb.disabled=false;
+  rb.onclick=()=>phRecord(sc);
+  const t=setTimeout(()=>speak(p.en,0.8),400);_timers.push(t);
+}
+
+async function phRecord(sc){
+  if(phRecording)return;phRecording=true;
+  const rb=document.getElementById('ph'+sc+'-rec-btn');
+  rb.innerHTML='⏳';rb.classList.add('pulse');rb.disabled=true;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    _streams.push(stream);phChunks=[];
+    phRecorder=new MediaRecorder(stream);
+    phRecorder.ondataavailable=e=>phChunks.push(e.data);
+    phRecorder.onstop=async()=>{
+      const blob=new Blob(phChunks,{type:'audio/webm'});
+      phChunks=[];stream.getTracks().forEach(t=>t.stop());
+      _streams=_streams.filter(s=>s!==stream);
+      phRecording=false;rb.classList.remove('pulse');rb.innerHTML='🎙️';rb.disabled=false;
+      rb.onclick=()=>phRecord(sc);
+      await phProcess(sc,blob);
+    };
+    phRecorder.start();
+    rb.innerHTML='⏹️';rb.disabled=false;
+    rb.onclick=()=>{if(phRecorder&&phRecorder.state==='recording')phRecorder.stop()};
+    const t=setTimeout(()=>{if(phRecorder&&phRecorder.state==='recording')phRecorder.stop()},5000);
+    _timers.push(t);
+  }catch(e){
+    phRecording=false;rb.classList.remove('pulse');rb.innerHTML='🎙️';rb.disabled=false;
+    rb.onclick=()=>phRecord(sc);
+    document.getElementById('ph'+sc+'-result').textContent='❌ 无法访问麦克风';
+  }
+}
+
+async function phProcess(sc,blob){
+  const phrases=sc===1?PHRASES_A:PHRASES_B;
+  const idx=sc===1?phIdx1:phIdx2;
+  const p=phrases[idx];
+  if(sc===1)phAttempts1++;else phAttempts2++;
+  const attempts=sc===1?phAttempts1:phAttempts2;
+  const resultEl=document.getElementById('ph'+sc+'-result');
+  const afterEl=document.getElementById('ph'+sc+'-after');
+
+  await speak(p.en,0.8);
+  setTimeout(()=>{const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})},400);
+
+  let score=null;
+  if(window._whisperPipe){
+    try{
+      const ab=await blob.arrayBuffer();
+      const actx=new AudioContext({sampleRate:16000});
+      const dec=await actx.decodeAudioData(ab);
+      const ch=dec.getChannelData(0);
+      const res=await Promise.race([
+        window._whisperPipe({audio:ch,sampling_rate:16000}),
+        new Promise(r=>setTimeout(()=>r(null),20000))
+      ]);
+      if(res&&res.text){
+        score=phraseMatch(p.en,res.text);
+        console.log('[Whisper] expected:',p.en,'got:',res.text,'score:',score.toFixed(2));
+      }
+    }catch(e){console.warn('[Whisper] error',e)}
+  }
+
+  afterEl.innerHTML='';
+  if(score===null){
+    resultEl.textContent='✅ 对比完成';
+    phAddBtn(sc,phrases,idx,afterEl,false);return;
+  }
+
+  let st=0,label='';
+  if(score>=0.85){st=3;label='🏆🌟🌟🌟 完美！';if(typeof launchConfetti==='function')launchConfetti()}
+  else if(score>=0.70){st=3;label='🌟🌟🌟 太棒了！'}
+  else if(score>=0.55){st=2;label='🌟🌟 很好！'}
+  else if(score>=0.40){st=1;label='🌟 读对了！'}
+  else if(attempts>=3){label='🎧 先听清楚';resultEl.textContent=label;phAddBtn(sc,phrases,idx,afterEl,true);return}
+  else if(score>=0.20){resultEl.textContent='💪 快到了，再试！';const t=setTimeout(()=>phRecord(sc),1000);_timers.push(t);return}
+  else{resultEl.textContent='🎧 先听清楚，再来！';const t=setTimeout(()=>phRecord(sc),1200);_timers.push(t);return}
+
+  resultEl.textContent=label;
+  if(st>0)addStars(st,window.innerWidth/2,220);
+  phAddBtn(sc,phrases,idx,afterEl,false);
+}
+
+function phAddBtn(sc,phrases,idx,afterEl,forced){
+  const b1=document.createElement('button');
+  b1.className='btn btn-green';b1.textContent=forced?'我学会了 →':'我读对了 →';
+  b1.onclick=()=>phNext(sc,phrases,idx);afterEl.appendChild(b1);
+  const b2=document.createElement('button');
+  b2.className='btn btn-gray';b2.textContent='再试一次 🔄';
+  b2.onclick=()=>{afterEl.innerHTML='';document.getElementById('ph'+sc+'-result').textContent='';phRecord(sc)};
+  afterEl.appendChild(b2);
+}
+function phNext(sc,phrases,idx){
+  const ni=idx+1;
+  if(ni>=phrases.length){
+    showFB('🎉 跟读完成！',()=>goTo(sc===1?5:6));
+  } else {
+    if(sc===1)phIdx1=ni;else phIdx2=ni;
+    renderPh(sc);
+  }
+}
 </script>
 
 <script type="module">
