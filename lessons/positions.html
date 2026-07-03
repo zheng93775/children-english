@@ -387,6 +387,8 @@ body{
 // Star budget: 10+15+10+15+15+20+15 = 100 ✓
 const TOTAL=9;
 const LS_KEY='xx_position_words_stars';
+let stars=0;
+let _timers=[],_streams=[];
 
 const VOCAB=[
   {em:'📦\n🐱', en:'on',          zh:'在……上面'},
@@ -426,6 +428,103 @@ const SPELL_WORDS=[
   {word:'between', emoji:'📦🐱📦',  zh:'在之间', opts:['between','betwen','betwean','beetween']},
   {word:'above',   emoji:'🐱⬆️\n📦',zh:'在上方', opts:['above','abov','abuve','abouve']},
 ];
+
+// ── Utils ──────────────────────────────────────────────────────────────
+function rand(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=rand(0,i);[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function speak(text,rate=0.85){
+  return new Promise(resolve=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=rate;u.onend=resolve;u.onerror=resolve;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+
+function addStars(n,x,y){
+  stars=Math.min(100,stars+n);
+  document.getElementById('star-count').textContent=stars;
+  try{localStorage.setItem(LS_KEY,stars)}catch(e){}
+  if(x!==undefined){
+    const el=document.createElement('div');
+    el.className='star-pop';el.textContent='+'+n+'⭐';
+    el.style.cssText=`left:${x-20}px;top:${y-30}px`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1000);
+  }
+}
+
+function beep(freq=880,type='sine',dur=0.15){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.3,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+function showFB(msg,cb){
+  const ov=document.getElementById('fb-overlay'),box=document.getElementById('fb-box');
+  box.innerHTML=msg;ov.classList.add('show');
+  const t=setTimeout(()=>{ov.classList.remove('show');if(cb)cb();},1600);
+  _timers.push(t);
+}
+
+function cleanupTimers(){
+  _timers.forEach(clearTimeout);_timers=[];
+  speechSynthesis.cancel();
+  _streams.forEach(s=>{try{s.getTracks().forEach(t=>t.stop())}catch(e){}});
+  _streams=[];
+}
+
+function goTo(n){
+  cleanupTimers();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('prog').style.width=Math.round(n/(TOTAL-1)*100)+'%';
+  ({1:initVC,2:initSC,3:initLC,4:initPh1,5:initPh2,6:initSpell,7:initFQ,8:showCel}[n]||function(){})();
+}
+window.goto=goTo;
+
+function resetAll(){
+  stars=0;try{localStorage.removeItem(LS_KEY)}catch(e){}
+  document.getElementById('star-count').textContent='0';
+  goTo(0);
+}
+
+function phraseMatch(expected,got){
+  const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+  const ew=new Set(norm(expected)),gw=new Set(norm(got));
+  let ov=0;gw.forEach(w=>{if(ew.has(w))ov++});
+  return ew.size?ov/ew.size:0;
+}
+
+// ── S1: Vocab Cards — 10 stars (1 per card) ────────────────────────────
+let vcIdx=0,vcDone=false;
+function initVC(){vcIdx=0;vcDone=false;renderVC();speak(VOCAB[0].en)}
+function renderVC(){
+  const v=VOCAB[vcIdx];
+  document.getElementById('vc-emoji').textContent=v.em;
+  document.getElementById('vc-en').textContent=v.en;
+  document.getElementById('vc-zh').textContent=v.zh;
+  document.getElementById('vc-tip').textContent=(v.en==='beside')?'💡 "next to" 和 "beside" 都是在旁边哦！':'';
+  document.getElementById('vc-counter').textContent=(vcIdx+1)+' / '+VOCAB.length;
+  document.getElementById('vc-prev').style.display=vcIdx===0?'none':'';
+  const nb=document.getElementById('vc-next');
+  if(vcIdx===VOCAB.length-1){nb.textContent='全部学完！🎉';nb.className='btn btn-green'}
+  else{nb.textContent='下一张 →';nb.className='btn'}
+}
+function speakVC(){speak(VOCAB[vcIdx].en)}
+function vcNav(dir){
+  if(dir===1&&vcIdx===VOCAB.length-1){
+    if(!vcDone){vcDone=true;addStars(10,window.innerWidth/2,120)}
+    showFB('🎉 全部看完！+10⭐',()=>goTo(2));return;
+  }
+  vcIdx=Math.max(0,Math.min(VOCAB.length-1,vcIdx+dir));
+  renderVC();speak(VOCAB[vcIdx].en);
+}
 </script>
 
 <script type="module">
