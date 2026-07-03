@@ -525,6 +525,49 @@ function vcNav(dir){
   vcIdx=Math.max(0,Math.min(VOCAB.length-1,vcIdx+dir));
   renderVC();speak(VOCAB[vcIdx].en);
 }
+// ── S2: Scene→Word — 10 correct × 1⭐ + 5⭐ bonus = 15 ───────────────
+let scOrder=[],scIdx=0,scLocked=false,scCorrect=0;
+function initSC(){
+  scOrder=shuffle([...Array(VOCAB.length).keys()]);
+  scIdx=0;scLocked=false;scCorrect=0;
+  showSCRound();
+}
+function showSCRound(){
+  scLocked=false;
+  const vi=scOrder[scIdx];
+  const v=VOCAB[vi];
+  document.getElementById('sc-round').textContent=(scIdx+1)+' / '+VOCAB.length;
+  document.getElementById('sc-scene').textContent=v.em;
+  // pick 3 distractors from different vocab items
+  const others=shuffle(VOCAB.filter((_,i)=>i!==vi)).slice(0,3);
+  const opts=shuffle([{...v,correct:true},...others.map(o=>({...o,correct:false}))]);
+  const grid=document.getElementById('sc-opts');grid.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='sc-opt';btn.textContent=opt.en;
+    btn.onclick=()=>handleSC(btn,opt.correct,vi);
+    grid.appendChild(btn);
+  });
+}
+function handleSC(btn,correct,vi){
+  if(scLocked)return;
+  if(correct){
+    scLocked=true;btn.classList.add('correct');beep(880);
+    scCorrect++;
+    addStars(1,btn.getBoundingClientRect().left+30,btn.getBoundingClientRect().top+20);
+    speak(VOCAB[vi].en);
+    const t=setTimeout(()=>{
+      scIdx++;
+      if(scIdx>=VOCAB.length){
+        addStars(5,window.innerWidth/2,200);
+        showFB('🎉 看图选词完成！+5⭐',()=>goTo(3));
+      } else showSCRound();
+    },900);_timers.push(t);
+  } else {
+    btn.classList.add('wrong');beep(220,'sawtooth',0.3);
+    setTimeout(()=>btn.classList.remove('wrong'),450);
+  }
+}
 </script>
 
 <script type="module">
