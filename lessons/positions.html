@@ -567,6 +567,52 @@ function handleSC(btn,correct,vi){
     const t2=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t2);
   }
 }
+// ── S3: Listen→Scene — 10 rounds × 1⭐ + 2⭐ bonus = 10 (capped) ────
+// (implementation awards 1⭐ each round × 8, then +2⭐ bonus on finish = 10)
+let lcOrder=[],lcIdx=0,lcLocked=false,lcCurVI=0;
+function initLC(){
+  lcOrder=shuffle([...Array(VOCAB.length).keys()]);
+  lcIdx=0;lcLocked=false;
+  showLCRound();
+}
+function lcSpeak(){if(lcIdx<VOCAB.length)speak(VOCAB[lcOrder[lcIdx]].en)}
+function showLCRound(){
+  lcLocked=false;
+  lcCurVI=lcOrder[lcIdx];
+  const v=VOCAB[lcCurVI];
+  document.getElementById('lc-round').textContent=(lcIdx+1)+' / '+VOCAB.length;
+  const otherIdxs=shuffle(VOCAB.map((_,i)=>i).filter(i=>i!==lcCurVI)).slice(0,3);
+  const optsVI=shuffle([lcCurVI,...otherIdxs]);
+  const grid=document.getElementById('lc-grid');grid.innerHTML='';
+  optsVI.forEach(vi=>{
+    const vv=VOCAB[vi];
+    const btn=document.createElement('button');
+    btn.className='ss-opt';
+    btn.style.cssText='font-size:1.6rem;line-height:1.5;white-space:pre-line;padding:10px 6px';
+    btn.textContent=vv.em;
+    btn.onclick=()=>handleLC(btn,vi===lcCurVI);
+    grid.appendChild(btn);
+  });
+  const t=setTimeout(()=>speak(v.en),300);_timers.push(t);
+}
+function handleLC(btn,correct){
+  if(lcLocked)return;
+  if(correct){
+    lcLocked=true;btn.classList.add('correct');beep(880);
+    // cap: first 8 correct give 1⭐, finish bonus 2⭐ = 10 total
+    if(lcIdx<8)addStars(1,btn.getBoundingClientRect().left+30,btn.getBoundingClientRect().top+20);
+    const t=setTimeout(()=>{
+      lcIdx++;
+      if(lcIdx>=VOCAB.length){
+        addStars(2,window.innerWidth/2,200);
+        showFB('🎉 听音选图完成！+2⭐',()=>goTo(4));
+      } else showLCRound();
+    },700);_timers.push(t);
+  } else {
+    btn.classList.add('wrong');beep(220,'sawtooth',0.3);
+    const t3=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t3);
+  }
+}
 </script>
 
 <script type="module">
