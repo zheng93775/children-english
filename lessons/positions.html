@@ -526,10 +526,10 @@ function vcNav(dir){
   renderVC();speak(VOCAB[vcIdx].en);
 }
 // ── S2: Scene→Word — 10 correct × 1⭐ + 5⭐ bonus = 15 ───────────────
-let scOrder=[],scIdx=0,scLocked=false,scCorrect=0;
+let scOrder=[],scIdx=0,scLocked=false;
 function initSC(){
   scOrder=shuffle([...Array(VOCAB.length).keys()]);
-  scIdx=0;scLocked=false;scCorrect=0;
+  scIdx=0;scLocked=false;
   showSCRound();
 }
 function showSCRound(){
@@ -553,7 +553,6 @@ function handleSC(btn,correct,vi){
   if(scLocked)return;
   if(correct){
     scLocked=true;btn.classList.add('correct');beep(880);
-    scCorrect++;
     addStars(1,btn.getBoundingClientRect().left+30,btn.getBoundingClientRect().top+20);
     speak(VOCAB[vi].en);
     const t=setTimeout(()=>{
@@ -565,7 +564,7 @@ function handleSC(btn,correct,vi){
     },900);_timers.push(t);
   } else {
     btn.classList.add('wrong');beep(220,'sawtooth',0.3);
-    setTimeout(()=>btn.classList.remove('wrong'),450);
+    const t2=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t2);
   }
 }
 </script>
