@@ -827,9 +827,16 @@ function renderNC(){
   const nb=document.getElementById('nc-next');
   nb.textContent=ncIdx===ncPool.length-1?'学完了！🎉':'下一个 →';
   nb.className=ncIdx===ncPool.length-1?'btn btn-gr btn-lg':'btn btn-pk';
-  setTimeout(()=>speak(numberToWord(n)),400);
+  nb.disabled=true;const _ft=nb.textContent;
+  setTimeout(()=>speak(numberToWord(n),null,()=>vcCountdown(nb,_ft)),400);
 }
 function speakNumber(){speak(numberToWord(ncPool[ncIdx]));}
+let _vcCdTimer=null;
+function vcCountdown(btn,finalText,secs=5){
+  if(_vcCdTimer)clearInterval(_vcCdTimer);
+  let n=secs;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+}
 function numCardNext(){
   if(ncIdx<ncPool.length-1){ncIdx++;renderNC();}
   else{addStars(8);showFB('太棒了！学完12个数字！⭐⭐⭐','🎉',()=>goTo(2));}

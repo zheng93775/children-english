@@ -482,7 +482,13 @@ function resetAll(){
 // ── S1: Vocab Cards ──────────────────────────────────────────────
 // Stars: 8 cards ×1⭐ + 2 bonus = 10
 let vcIdx=0,vcDone=false;
-function initVC(){vcIdx=0;vcDone=false;renderVC();speak(ROOMS[0].en)}
+let _vcCdTimer=null,_vcFinalText='';
+function vcCountdown(btn,finalText,secs=5){
+  if(_vcCdTimer)clearInterval(_vcCdTimer);
+  let n=secs;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+}
+function initVC(){vcIdx=0;vcDone=false;renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;speak(ROOMS[0].en).then(()=>vcCountdown(nb,ft))}
 function renderVC(){
   const r=ROOMS[vcIdx];
   document.getElementById('vc-emoji').textContent=r.emoji;
@@ -494,6 +500,7 @@ function renderVC(){
   const nb=document.getElementById('vc-next');
   if(vcIdx===ROOMS.length-1){nb.textContent='全部学完！🎉';nb.className='btn btn-green'}
   else{nb.textContent='下一张 →';nb.className='btn'}
+  _vcFinalText=nb.textContent;nb.disabled=true;
 }
 function speakRoom(){speak(ROOMS[vcIdx].en)}
 function vcNav(dir){
@@ -502,7 +509,7 @@ function vcNav(dir){
     showFB('🎉 全部看完！+10⭐',()=>goTo(2));return;
   }
   vcIdx=Math.max(0,Math.min(ROOMS.length-1,vcIdx+dir));
-  renderVC();speak(ROOMS[vcIdx].en);
+  renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;speak(ROOMS[vcIdx].en).then(()=>vcCountdown(nb,ft));
 }
 
 // ── S2: Listen & Choose ──────────────────────────────────────────

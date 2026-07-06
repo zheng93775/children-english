@@ -644,6 +644,12 @@ window.goto=function(n){
 // ══════════════════════════════════
 // SCREEN 1: VOCAB CARDS  (+10⭐)
 // ══════════════════════════════════
+let _vcCdTimer=null;
+function vcCountdown(btn,finalText,secs=5){
+  if(_vcCdTimer)clearInterval(_vcCdTimer);
+  let n=secs;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+}
 function initVC(){vcIdx=0;renderVC();}
 function renderVC(){
   const v=VOCAB[vcIdx];
@@ -658,7 +664,8 @@ function renderVC(){
   const nb=document.getElementById('vc-next');
   nb.textContent=vcIdx===VOCAB.length-1?'全部学完！🎉':'下一个 →';
   nb.className=vcIdx===VOCAB.length-1?'btn btn-bl btn-lg':'btn btn-bl';
-  setTimeout(()=>speak(v.word),400);
+  nb.disabled=true;const _ft=nb.textContent;
+  setTimeout(()=>speak(v.word,null,()=>vcCountdown(nb,_ft)),400);
 }
 function speakVocab(){speak(VOCAB[vcIdx].word);}
 function vcNext(){

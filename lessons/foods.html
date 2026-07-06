@@ -465,7 +465,13 @@ function phraseMatch(expected,got){
 
 // ── S1: Vocab Cards — 10 stars (1 per card) ─────────────
 let vcIdx=0,vcDone=false;
-function initVC(){vcIdx=0;vcDone=false;renderVC();const t=setTimeout(()=>speak(VOCAB[0].en),300);_timers.push(t)}
+let _vcCdTimer=null,_vcFinalText='';
+function vcCountdown(btn,finalText,secs=5){
+  if(_vcCdTimer)clearInterval(_vcCdTimer);
+  let n=secs;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+}
+function initVC(){vcIdx=0;vcDone=false;renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;const t=setTimeout(()=>speak(VOCAB[0].en).then(()=>vcCountdown(nb,ft)),300);_timers.push(t)}
 function renderVC(){
   const v=VOCAB[vcIdx];
   document.getElementById('vc-emoji').textContent=v.em;
@@ -479,6 +485,7 @@ function renderVC(){
   const nb=document.getElementById('vc-next');
   if(vcIdx===VOCAB.length-1){nb.textContent='全部看完！🎉';nb.className='btn btn-purple'}
   else{nb.textContent='下一张 →';nb.className='btn btn-green'}
+  _vcFinalText=nb.textContent;nb.disabled=true;
 }
 function speakVC(){speak(VOCAB[vcIdx].en)}
 function vcNav(dir){
@@ -487,7 +494,7 @@ function vcNav(dir){
     showFB('🎉 词汇全学完！+10⭐',()=>goTo(2));return;
   }
   vcIdx=Math.max(0,Math.min(VOCAB.length-1,vcIdx+dir));
-  renderVC();speak(VOCAB[vcIdx].en);
+  renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;speak(VOCAB[vcIdx].en).then(()=>vcCountdown(nb,ft));
 }
 
 // ── S2: Listen & Choose — 10×2 = 20 stars ───────────────
