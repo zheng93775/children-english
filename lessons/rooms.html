@@ -958,7 +958,10 @@ try{const s=parseInt(localStorage.getItem(LS_KEY));if(s>0){stars=s;document.getE
 </script>
 
 <script type="module">
-import{pipeline}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+env.remoteHost='https://jtest.jiguang.cn/english/models';
+env.remotePathTemplate='{model}';
+env.allowLocalModels=false;
 let _p=null;
 window._loadWhisper=async(cb)=>{
   if(!_p)_p=pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{progress_callback:cb});

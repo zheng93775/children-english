@@ -949,7 +949,10 @@ function launchConfetti(){
 </script>
 
 <script type="module">
-import{pipeline}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+env.remoteHost='https://jtest.jiguang.cn/english/models';
+env.remotePathTemplate='{model}';
+env.allowLocalModels=false;
 pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')
   .then(p=>{window._whisperPipe=p;if(window._onWhisperReady)window._onWhisperReady();})
   .catch(()=>{window._whisperPipe=null;if(window._onWhisperReady)window._onWhisperReady();});

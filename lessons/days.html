@@ -1163,7 +1163,10 @@ document.getElementById('star-counter').textContent='⭐ '+stars;
 </script>
 
 <script type="module">
-import{pipeline}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+env.remoteHost='https://jtest.jiguang.cn/english/models';
+env.remotePathTemplate='{model}';
+env.allowLocalModels=false;
 let _prog=null;
 window._loadWhisper=async(cb)=>{
   if(!_prog)_prog=pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{progress_callback:cb});
