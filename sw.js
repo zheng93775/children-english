@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v20260630-1324';
+const CACHE_VERSION = 'v20260706-1113';
 const CACHE_NAME = `english-lessons-${CACHE_VERSION}`;
 const SCOPE = '/english/';
 
@@ -46,22 +46,38 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
+  const url = new URL(event.request.url);
+  const isHTML = url.pathname.endsWith('.html')
+    || url.pathname === SCOPE
+    || url.pathname.endsWith('/');
 
-      return fetch(event.request).then(response => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
+  if (isHTML) {
+    // Network-first for HTML: always fetch fresh content, fall back to cache offline
+    event.respondWith(
+      fetch(new Request(event.request, { cache: 'no-cache' }))
+        .then(response => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          }
           return response;
-        }
-
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, clone);
+        })
+        .catch(() => caches.match(event.request))
+    );
+  } else {
+    // Cache-first for static assets (icons, images, etc.)
+    event.respondWith(
+      caches.match(event.request).then(cached => {
+        if (cached) return cached;
+        return fetch(event.request).then(response => {
+          if (!response || response.status !== 200 || response.type !== 'basic') {
+            return response;
+          }
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          return response;
         });
-
-        return response;
-      });
-    })
-  );
+      })
+    );
+  }
 });
