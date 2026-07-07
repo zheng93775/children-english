@@ -21,6 +21,7 @@ lessons/           ← 每个主题一个 HTML 文件
   school-actions.html ← 已完成：School Actions（9 屏，12 个动作词，Simon Says 新题型，100 星）
   positions.html      ← 已完成：Position Words（9 屏，10 个位置词，看图选词新题型，100 星）
   foods.html          ← 已完成：Healthy Foods（7 屏，10 个食物词，健康分类+Smoothie 句型，100 星）
+  utensils.html       ← 已完成：Utensils We Use（7 屏，4 餐具+4 食物，配对游戏+句型 I need a ___ to eat ___，100 星）
 scripts/
   deploy.mjs        ← CDN 部署脚本
 package.json       ← 项目配置 + 七牛 CDN 配置
