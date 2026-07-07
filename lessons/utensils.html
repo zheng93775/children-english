@@ -751,14 +751,14 @@ let fqIdx=0,fqLocked=false,fqQs=[];
 function initFQ(){
   fqIdx=0;fqLocked=false;
   fqQs=shuffle([
-    {type:'listen',q:'听一听，是哪件餐具？',target:0,opts:shuffle([0,1,2,3])},
-    {type:'listen',q:'听一听，是哪件餐具？',target:1,opts:shuffle([0,1,2,3])},
-    {type:'listen',q:'听一听，是哪件餐具？',target:2,opts:shuffle([0,1,2,3])},
-    {type:'listen',q:'听一听，是哪件餐具？',target:3,opts:shuffle([0,1,2,3])},
-    {type:'pair',q:'🥄 用汤匙吃什么？',      target:4,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🍴 用餐叉吃什么？',      target:5,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🥢 用筷子吃什么？',      target:6,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🔪 用餐刀吃什么？',      target:7,opts:shuffle([4,5,6,7])},
+    {type:'listen',q:'🔊 Listen and pick the utensil!',target:0,opts:shuffle([0,1,2,3])},
+    {type:'listen',q:'🔊 Listen and pick the utensil!',target:1,opts:shuffle([0,1,2,3])},
+    {type:'listen',q:'🔊 Listen and pick the utensil!',target:2,opts:shuffle([0,1,2,3])},
+    {type:'listen',q:'🔊 Listen and pick the utensil!',target:3,opts:shuffle([0,1,2,3])},
+    {type:'pair',q:'🥄 What do you eat with a spoon?',      target:4,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🍴 What do you eat with a fork?',       target:5,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🥢 What do you eat with chopsticks?',   target:6,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🔪 What do you eat with a knife?',      target:7,opts:shuffle([4,5,6,7])},
     {type:'fill',q:'I need a ___ to eat soup.',      target:0,opts:shuffle([0,1,2,3])},
     {type:'fill',q:'I need a ___ to eat spaghetti.', target:1,opts:shuffle([0,1,2,3])},
   ]);
@@ -775,7 +775,7 @@ function renderFQ(){
   const opts=document.getElementById('fq-opts');opts.innerHTML='';
   q.opts.forEach(oi=>{
     const v=ALL[oi];const b=document.createElement('button');b.className='fq-opt';
-    b.innerHTML='<div class="fq-em">'+v.em+'</div><div>'+(q.type==='fill'?v.en:v.zh)+'</div>';
+    b.innerHTML='<div class="fq-em">'+v.em+'</div><div>'+v.en+'</div>';
     b.onclick=()=>fqPick(b,oi===q.target);opts.appendChild(b);
   });
 }
