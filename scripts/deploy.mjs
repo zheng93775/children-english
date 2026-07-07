@@ -52,6 +52,9 @@ function getMimeType(filename) {
   if (filename.endsWith('.js')) return 'application/javascript; charset=utf-8';
   if (filename.endsWith('.json')) return 'application/json; charset=utf-8';
   if (filename.endsWith('.svg')) return 'image/svg+xml';
+  if (filename.endsWith('.png')) return 'image/png';
+  if (filename.endsWith('.webp')) return 'image/webp';
+  if (filename.endsWith('.ico')) return 'image/x-icon';
   return 'application/octet-stream';
 }
 

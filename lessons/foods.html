@@ -70,6 +70,11 @@ body{
   box-shadow:0 3px 10px rgba(0,0,0,0.15);transition:transform 0.12s;min-height:46px;
 }
 .btn:active{transform:scale(0.95)}
+.btn:disabled,.btn.is-audio-disabled,.ph-rec-btn:disabled,.mic-btn:disabled{
+  background:#B8BEC7!important;color:#fff!important;box-shadow:none!important;
+  cursor:not-allowed;opacity:1;pointer-events:none;transform:none!important;
+}
+.lc-speaker.is-audio-disabled,.fq-speaker.is-audio-disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed;pointer-events:none;}
 .btn-green{background:var(--green)}
 .btn-red{background:var(--red)}
 .btn-gray{background:#aaa}
@@ -234,6 +239,101 @@ body{
 .cel-mascot{font-size:4.5rem;line-height:1;margin-bottom:8px;animation:bounce 1.5s ease-in-out infinite}
 .cel-title{font-size:1.9rem;font-weight:900;color:var(--dark);text-align:center;margin-bottom:6px}
 .cel-score{font-size:2.8rem;font-weight:900;color:var(--green);margin-bottom:16px}
+
+
+/* Tablet layout upscale: use iPad portrait/landscape space without changing lesson logic. */
+@media (min-width:700px) and (min-height:600px){
+  body{height:100dvh;min-height:100dvh}
+
+  .top-bar{
+    max-width:min(1180px,96vw);
+    padding:clamp(14px,1.8vh,22px) clamp(28px,4vw,56px) clamp(8px,1.2vh,14px);
+    gap:clamp(16px,2vw,24px);
+  }
+  .prog-wrap{height:clamp(14px,1.8vh,20px);border-radius:999px}
+  .prog-fill{border-radius:999px}
+  .stars-badge{font-size:clamp(1.35rem,2vw,1.75rem);padding:8px 20px;border-radius:999px}
+  .screen{
+    max-width:min(1180px,96vw);
+    padding:clamp(14px,2vh,28px) clamp(28px,4vw,56px) clamp(16px,2vh,28px);
+    justify-content:center;
+    gap:clamp(12px,1.6vh,22px);
+    position:relative;
+  }
+  .mascot-bottom{
+    position:absolute;right:clamp(20px,3vw,42px);bottom:clamp(12px,2vh,24px);
+    margin-top:0;padding:0;font-size:clamp(2.8rem,5vw,4rem);
+  }
+  .sec-label{font-size:clamp(1.35rem,2.4vw,2rem);margin-bottom:0}
+  .vc-counter,.lc-round,.hs-counter,.ss-round,.sc-round,.match-round-lbl,.ph-idx,.fq-progress,.sp-phase{font-size:clamp(1.05rem,1.7vw,1.35rem)}
+  .btn,.hs-btn,.btn-start{
+    min-height:clamp(62px,7vh,84px);
+    padding:clamp(16px,2vh,24px) clamp(30px,4vw,56px);
+    font-size:clamp(1.2rem,2.1vw,1.65rem);
+    border-radius:24px;
+  }
+  .cover-mascot,.cel-mascot{font-size:clamp(7rem,14vw,11rem)}
+  .cover-title,.cel-title{font-size:clamp(3rem,5.5vw,4.5rem)}
+  .cover-sub{font-size:clamp(1.35rem,2.3vw,1.9rem)}
+  .cel-score{font-size:clamp(3.6rem,6vw,5rem)}
+
+  .vc-card{max-width:min(620px,76vw);padding:clamp(34px,4vh,52px) clamp(30px,5vw,56px);gap:clamp(12px,1.6vh,22px)}
+  .vc-emoji{font-size:clamp(8rem,16vw,12rem)}
+  .vc-en{font-size:clamp(2.3rem,4vw,3.3rem)}
+  .vc-zh{font-size:clamp(1.35rem,2.3vw,2rem)}
+  .vc-badge{font-size:clamp(1.1rem,1.8vw,1.45rem);padding:6px 22px;border-radius:999px}
+  .vc-nav,.hs-btns,.ph-after{gap:clamp(18px,2.6vw,32px);margin-top:clamp(10px,1.6vh,22px)}
+
+  .lc-speaker,.fq-speaker,.ss-teacher{font-size:clamp(4.8rem,9vw,7rem)}
+  .lc-grid,.ss-grid,.sc-opts,.fq-opts,.sp-test-opts{max-width:min(760px,84vw);gap:clamp(18px,2.5vw,30px)}
+  .lc-opt,.ss-opt{min-height:clamp(118px,15vh,170px);font-size:clamp(3.8rem,7vw,5.6rem);border-radius:28px;padding:18px}
+  .sc-opt,.fq-opt,.sp-test-opt{min-height:clamp(84px,10vh,120px);font-size:clamp(1.2rem,2vw,1.6rem);border-radius:22px;padding:18px}
+  .fq-em{font-size:clamp(2.8rem,5vw,4.2rem)}
+  .fq-q,.ss-phrase,.sc-q{font-size:clamp(1.45rem,2.6vw,2.1rem);max-width:min(820px,84vw)}
+
+  .hs-labels{font-size:clamp(1.1rem,1.9vw,1.45rem);gap:18px}
+  .hs-card{width:min(430px,62vw);padding:clamp(34px,4vh,52px) clamp(30px,5vw,56px);gap:14px}
+  .hs-em{font-size:clamp(7rem,14vw,11rem)}
+  .hs-word{font-size:clamp(2rem,3.4vw,2.8rem)}
+  .hs-fb,.sm-tts-line,.ph-result{font-size:clamp(1.25rem,2vw,1.7rem);min-height:34px}
+
+  .sm-cup-emoji{font-size:clamp(6.5rem,12vw,9.5rem)}
+  .sm-ingredients-bar{max-width:min(420px,60vw);min-height:48px;padding:6px 14px;gap:8px}
+  .sm-hint{font-size:clamp(1.15rem,2vw,1.55rem)}
+  .sm-grid{max-width:min(820px,86vw);gap:clamp(12px,1.8vw,22px)}
+  .sm-food{min-height:clamp(92px,11vh,128px);font-size:clamp(2.8rem,5vw,4rem);border-radius:22px;padding:12px 8px}
+  .sm-food-lbl{font-size:clamp(.82rem,1.4vw,1.05rem)}
+
+  .ph-sub,.ph-zh-btn,.ph-zh-hint,.ph-ai-badge{font-size:clamp(1rem,1.6vw,1.25rem)}
+  .ph-visual{font-size:clamp(4.2rem,8vw,6.5rem)}
+  .ph-text{max-width:min(820px,84vw);font-size:clamp(1.65rem,3vw,2.45rem);padding:clamp(18px,2.5vh,30px) clamp(28px,4vw,52px);border-radius:24px}
+  .ph-rec-btn{width:clamp(86px,10vh,112px);height:clamp(86px,10vh,112px);font-size:clamp(2.4rem,4vw,3.2rem)}
+
+  .match-cols{max-width:min(820px,86vw);gap:clamp(16px,2.4vw,28px)}
+  .match-cell{min-height:clamp(76px,9vh,104px);font-size:clamp(1rem,1.7vw,1.3rem);border-radius:20px;padding:12px 10px}
+  .match-cell .mc-em{font-size:clamp(2.6rem,4.5vw,3.6rem)}
+  .sc-scene,.sp-visual{font-size:clamp(4.4rem,8vw,6.5rem);padding:24px 36px;border-radius:28px}
+  .sp-hint{font-size:clamp(1.15rem,2vw,1.55rem)}
+  .sp-slot{width:clamp(48px,6vw,64px);height:clamp(58px,7vh,76px);font-size:clamp(1.55rem,2.6vw,2.1rem);border-radius:14px}
+  .sp-tile{width:clamp(50px,6vw,66px);height:clamp(56px,7vh,72px);font-size:clamp(1.45rem,2.4vw,2rem);border-radius:14px}
+}
+
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape){
+  .top-bar,.screen{max-width:min(1280px,96vw)}
+  .screen{gap:clamp(10px,1.4vh,18px)}
+  .vc-card{max-width:min(560px,52vw)}
+  .lc-grid,.ss-grid,.sc-opts,.fq-opts,.sp-test-opts{max-width:min(860px,72vw)}
+  .sm-grid{max-width:min(900px,78vw)}
+}
+
+@media (max-height:760px) and (min-width:700px){
+  .screen{gap:10px;padding-top:8px;padding-bottom:10px}
+  .cover-mascot,.cel-mascot{font-size:clamp(5.6rem,11vw,8rem)}
+  .vc-emoji{font-size:clamp(6.4rem,12vw,9rem)}
+  .hs-em{font-size:clamp(5.8rem,11vw,8.5rem)}
+  .ph-visual{font-size:clamp(3.4rem,6vw,5rem)}
+}
+
 </style>
 </head>
 <body>
@@ -389,16 +489,51 @@ const PHRASES=[
 function rand(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=rand(0,i);[b[i],b[j]]=[b[j],b[i]]}return b}
 
+function getSpeechTrigger(){
+  const ev=window.event;
+  const el=ev&&ev.currentTarget instanceof HTMLElement?ev.currentTarget:null;
+  if(!el)return null;
+  if(el.matches('button')&&(el.classList.contains('btn-snd')||el.textContent.includes('🔊')))return el;
+  if(el.classList.contains('lc-speaker')||el.classList.contains('fq-speaker'))return el;
+  return null;
+}
+function lockSpeechTrigger(el){
+  if(!el)return function(){};
+  const isBtn='disabled' in el;
+  const wasDisabled=isBtn?el.disabled:null;
+  el.classList.add('is-audio-disabled');
+  if(isBtn)el.disabled=true;
+  else{el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';}
+  return function(){
+    el.classList.remove('is-audio-disabled');
+    if(isBtn)el.disabled=wasDisabled;
+    else{el.removeAttribute('aria-disabled');el.style.pointerEvents='';}
+  };
+}
+function resetButtonWidth(btn){
+  if(!btn)return;
+  btn.style.width='';btn.style.minWidth='';
+}
+function lockButtonWidth(btn){
+  if(!btn)return;
+  const w=btn.getBoundingClientRect().width;
+  if(w){btn.style.width=w+'px';btn.style.minWidth=w+'px';}
+}
 function speak(text,rate=0.85){
+  const unlock=lockSpeechTrigger(getSpeechTrigger());
   return new Promise(resolve=>{
+    if(!window.speechSynthesis){unlock();resolve();return;}
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='en-US';u.rate=rate;u.onend=resolve;u.onerror=resolve;
+    let done=false;
+    const finish=function(){if(done)return;done=true;unlock();resolve();};
+    u.lang='en-US';u.rate=rate;u.onend=finish;u.onerror=finish;
     speechSynthesis.cancel();speechSynthesis.speak(u);
   });
 }
 
 function addStars(n,x,y){
-  stars=Math.min(100,stars+n);
+  n=Math.max(0,Math.min(n,100-stars));if(n<=0)return;
+  stars+=n;
   document.getElementById('star-count').textContent=stars;
   try{localStorage.setItem(LS_KEY,stars)}catch(e){}
   if(x!==undefined){
@@ -410,6 +545,31 @@ function addStars(n,x,y){
   }
 }
 
+function awardStarsOnce(key,n,x,y){
+  window._starAwards=window._starAwards||new Map();
+  const prev=window._starAwards.get(key)||0;
+  const gain=Math.max(0,n-prev);
+  if(gain>0){window._starAwards.set(key,n);addStars(gain,x,y);}
+}
+function awardStarsCapped(key,n,max,x,y){
+  window._starBuckets=window._starBuckets||new Map();
+  const used=window._starBuckets.get(key)||0;
+  const gain=Math.max(0,Math.min(n,max-used));
+  if(gain>0){window._starBuckets.set(key,used+gain);addStars(gain,x,y);}
+}
+function noteMistake(key){
+  window._starMistakes=window._starMistakes||new Map();
+  window._starMistakes.set(key,(window._starMistakes.get(key)||0)+1);
+}
+function bonusAfterMistakes(key,base){
+  window._starMistakes=window._starMistakes||new Map();
+  return Math.max(0,base-(window._starMistakes.get(key)||0));
+}
+function resetStarTracking(){
+  window._starAwards=new Map();
+  window._starBuckets=new Map();
+  window._starMistakes=new Map();
+}
 function beep(freq=880,type='sine',dur=0.15){
   try{
     const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -451,6 +611,8 @@ window.goto=function(n){
 };
 
 function resetAll(){
+  resetStarTracking();
+  lessonDoneRecorded=false;
   stars=0;try{localStorage.removeItem(LS_KEY)}catch(e){}
   document.getElementById('star-count').textContent='0';
   goTo(0);
@@ -468,10 +630,11 @@ let vcIdx=0,vcDone=false;
 let _vcCdTimer=null,_vcFinalText='';
 function vcCountdown(btn,finalText,secs=5){
   if(_vcCdTimer)clearInterval(_vcCdTimer);
-  let n=secs;btn.textContent=n+' ⏳';
-  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+  lockButtonWidth(btn);
+  let n=secs;btn.disabled=true;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.textContent=finalText;btn.disabled=false;lockButtonWidth(btn);}},1000);
 }
-function initVC(){vcIdx=0;vcDone=false;renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;const t=setTimeout(()=>speak(VOCAB[0].en).then(()=>vcCountdown(nb,ft)),300);_timers.push(t)}
+function initVC(){vcIdx=0;vcDone=false;renderVC();const nb=document.getElementById('vc-next');resetButtonWidth(nb);const ft=_vcFinalText;const t=setTimeout(()=>speak(VOCAB[0].en).then(()=>vcCountdown(nb,ft)),300);_timers.push(t)}
 function renderVC(){
   const v=VOCAB[vcIdx];
   document.getElementById('vc-emoji').textContent=v.em;
@@ -482,7 +645,7 @@ function renderVC(){
   b.className='vc-badge '+(v.healthy?'healthy':'unhealthy');
   document.getElementById('vc-counter').textContent=(vcIdx+1)+' / '+VOCAB.length;
   document.getElementById('vc-prev').style.display=vcIdx===0?'none':'';
-  const nb=document.getElementById('vc-next');
+  const nb=document.getElementById('vc-next');resetButtonWidth(nb);
   if(vcIdx===VOCAB.length-1){nb.textContent='全部看完！🎉';nb.className='btn btn-purple'}
   else{nb.textContent='下一张 →';nb.className='btn btn-green'}
   _vcFinalText=nb.textContent;nb.disabled=true;
@@ -494,7 +657,7 @@ function vcNav(dir){
     showFB('🎉 词汇全学完！+10⭐',()=>goTo(2));return;
   }
   vcIdx=Math.max(0,Math.min(VOCAB.length-1,vcIdx+dir));
-  renderVC();const nb=document.getElementById('vc-next');const ft=_vcFinalText;speak(VOCAB[vcIdx].en).then(()=>vcCountdown(nb,ft));
+  renderVC();const nb=document.getElementById('vc-next');resetButtonWidth(nb);const ft=_vcFinalText;speak(VOCAB[vcIdx].en).then(()=>vcCountdown(nb,ft));
 }
 
 // ── S2: Listen & Choose — 10×2 = 20 stars ───────────────
@@ -732,7 +895,7 @@ async function phProcess(blob){
   else{resultEl.textContent='🎧 先听清楚，再来！';const t=setTimeout(()=>phRecord(),1200);_timers.push(t);return}
 
   resultEl.textContent=label;
-  if(st>0)addStars(st,window.innerWidth/2,220);
+  if(st>0)awardStarsOnce('ph-'+phIdx,st,window.innerWidth/2,220);
   phAddBtn(afterEl,false);
 }
 
@@ -830,7 +993,22 @@ function fqPick(btn,correct){
 }
 
 // ── S6: Celebration ──────────────────────────────────────
+let lessonDoneRecorded=false;
+function getLessonDoneKey(){
+  const file=(location.pathname.split('/').pop()||'lesson').replace(/\.html$/,'');
+  return 'xx_lesson_done_'+file;
+}
+function recordLessonDone(){
+  if(lessonDoneRecorded)return;
+  lessonDoneRecorded=true;
+  try{
+    const key=getLessonDoneKey();
+    const count=parseInt(localStorage.getItem(key)||'0',10)||0;
+    localStorage.setItem(key,String(count+1));
+  }catch(e){}
+}
 function showCel(){
+  recordLessonDone();
   cleanupTimers();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('s6').classList.add('active');

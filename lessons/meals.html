@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>What's for Dinner? — 兴兴学英语</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1677C8;--navy:#194A8D;--purple:#845EC2;
+  --yellow:#FFD93D;--orange:#FF9A3C;--green:#6BCB77;
+  --red:#FF6B6B;--ink:#17233C;--wood:#C9873C;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#EAF6FF 0%,#FFF8E6 100%);
+  display:flex;flex-direction:column;align-items:center;height:100vh;overflow:hidden;color:var(--ink);
+}
+.top-bar{width:100%;max-width:768px;display:flex;align-items:center;gap:12px;padding:10px 16px 6px;flex-shrink:0}
+.prog-wrap{flex:1;height:10px;background:#dbe7f2;border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--yellow));transition:width .35s}
+.stars-badge{display:flex;align-items:center;gap:4px;background:#fff;border-radius:20px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-weight:800;font-size:1.1rem;white-space:nowrap}
+.screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:768px;flex:1;overflow:hidden;padding:6px 16px 4px}
+.screen.active{display:flex}
+.sec-label{font-size:1rem;font-weight:800;margin-bottom:5px}
+.mascot-bottom{font-size:2rem;margin-top:auto;padding:4px 0;flex-shrink:0}
+.btn{border:none;border-radius:16px;padding:11px 22px;min-height:46px;font-size:1rem;font-weight:800;color:#fff;background:var(--orange);box-shadow:0 3px 10px rgba(0,0,0,.16);cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn:disabled,.btn.is-audio-disabled,.ph-rec-btn:disabled{background:#B8BEC7!important;box-shadow:none!important;cursor:not-allowed;opacity:1;pointer-events:none;transform:none!important}
+.btn-green{background:var(--green)}.btn-blue{background:var(--blue)}.btn-purple{background:var(--purple)}.btn-gray{background:#9CA3AF}.btn-red{background:var(--red)}
+.speaker.is-audio-disabled,.fq-speaker.is-audio-disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed;pointer-events:none}
+#fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;align-items:center;justify-content:center}
+#fb-overlay.show{display:flex}
+#fb-box{background:#fff;border-radius:24px;padding:28px 36px;text-align:center;font-size:1.6rem;font-weight:800;box-shadow:0 8px 32px rgba(0,0,0,.22);max-width:320px;animation:pop .25s ease}
+.star-pop{position:fixed;font-size:1.4rem;font-weight:900;color:var(--yellow);text-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;z-index:200;animation:starFly 1s ease forwards}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes starFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.55)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.shake{animation:shake .4s ease}.pulse{animation:pulse .9s ease infinite}
+
+.cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.cover-mascot{font-size:4.5rem;animation:bounce 2s ease-in-out infinite}
+.cover-title{font-size:2rem;font-weight:900;line-height:1.15}
+.cover-sub{font-size:1.04rem;color:#5e6b7a;font-weight:650}
+.tablecloth{
+  background-color:#fff;
+  background-image:
+    linear-gradient(45deg,rgba(22,119,200,.95) 25%,transparent 25%,transparent 75%,rgba(22,119,200,.95) 75%),
+    linear-gradient(45deg,rgba(22,119,200,.95) 25%,transparent 25%,transparent 75%,rgba(22,119,200,.95) 75%);
+  background-size:34px 34px;background-position:0 0,17px 17px;
+  border-radius:22px;box-shadow:0 5px 18px rgba(25,74,141,.18);
+}
+.cover-table{width:min(360px,92vw);padding:14px;display:grid;grid-template-columns:1fr;gap:10px;margin:6px 0 10px}
+.cover-place{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.8);border-radius:16px;padding:8px 10px}
+.plate{width:64px;height:48px;border:6px solid #f4f4f4;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #d2d2d2;display:grid;place-items:center;font-size:1.45rem;flex-shrink:0}
+.meal-tag{flex:1;background:var(--purple);color:#fff;border-radius:14px;padding:8px 10px;font-size:1.1rem;font-weight:900}
+.btn-start{background:linear-gradient(135deg,var(--blue),var(--purple));border:none;border-radius:24px;color:#fff;font-size:1.28rem;font-weight:900;padding:14px 44px;box-shadow:0 4px 16px rgba(22,119,200,.35);cursor:pointer}
+
+.meal-counter,.food-counter,.lc-round,.table-round,.like-round,.ph-idx,.fq-progress{font-size:.9rem;color:#718096;font-weight:700;margin-bottom:4px}
+.meal-card{width:min(340px,90vw);padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:7px;background:#fff;border-radius:24px;box-shadow:0 4px 18px rgba(0,0,0,.12);cursor:pointer}
+.meal-emoji{font-size:4.3rem}.meal-en{font-size:1.65rem;font-weight:900}.meal-zh{font-size:1rem;color:#667085;font-weight:700}.meal-time{font-size:.9rem;color:#fff;background:var(--blue);border-radius:999px;padding:4px 14px;font-weight:800}
+.meal-nav{display:flex;gap:12px;margin-top:10px}
+
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:360px;margin-top:4px}
+.food-tile{background:#fff;border:3px solid transparent;border-radius:16px;padding:8px 5px;min-height:82px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:pointer;transition:transform .12s,border-color .15s}
+.food-tile:active{transform:scale(.94)}
+.food-tile.done{border-color:var(--green);background:#F0FFF4}
+.food-em{font-size:2.15rem;line-height:1}.food-en{font-size:.82rem;font-weight:900;margin-top:3px}.food-zh{font-size:.68rem;color:#7b8794;font-weight:700}
+
+.speaker{font-size:3.2rem;margin:3px 0;cursor:pointer}
+.lc-grid,.fq-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:350px}
+.pick-opt{background:#fff;border:3px solid transparent;border-radius:18px;min-height:82px;padding:9px 6px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:pointer;font-weight:800}
+.pick-opt .big{font-size:2.2rem;line-height:1}.pick-opt.correct{border-color:var(--green);background:#F0FFF4}.pick-opt.wrong{border-color:var(--red);background:#FFF5F5;animation:shake .4s ease}
+
+.table-area{width:100%;max-width:380px;padding:12px;margin-top:2px}
+.table-food{background:#fff;border-radius:18px;padding:12px;text-align:center;margin:0 auto 10px;width:min(210px,70vw);box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.table-food .em{font-size:3.7rem;line-height:1}.table-food .word{font-size:1.25rem;font-weight:900;margin-top:4px}
+.plate-row{display:grid;grid-template-columns:1fr;gap:8px}
+.plate-btn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border:3px solid transparent;border-radius:16px;padding:8px 10px;min-height:58px;cursor:pointer;color:var(--ink);font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.plate-mini{width:48px;height:36px;border:5px solid #f5f5f5;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #d2d2d2;display:grid;place-items:center;font-size:1rem}
+.plate-btn.correct{border-color:var(--green);background:#F0FFF4}.plate-btn.wrong{border-color:var(--red);background:#FFF5F5;animation:shake .4s ease}
+
+.like-card{width:100%;max-width:380px;background:#fff;border:3px solid #111;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.12);overflow:hidden;margin-top:4px}
+.like-head{display:grid;grid-template-columns:64px 1fr 84px;align-items:center;border-bottom:3px solid #111;min-height:88px}
+.face{font-size:2.2rem;text-align:center}.like-sentence{font-size:1.18rem;font-weight:800;line-height:1.35}.like-food{font-size:3.1rem;text-align:center}
+.like-answers{display:grid;grid-template-columns:1fr 1fr}
+.like-answers button{border:none;border-right:3px solid #111;background:#fff;padding:14px 8px;font-size:1.05rem;font-weight:900;cursor:pointer;min-height:60px}
+.like-answers button:last-child{border-right:none}.like-answers button.correct{background:#F0FFF4;color:#19783A}.like-answers button.wrong{background:#FFF5F5;color:#C62828;animation:shake .4s ease}
+.like-prompt{font-size:.9rem;color:#7b8794;font-weight:700;text-align:center;margin-top:8px;min-height:22px}
+
+.ph-sub{font-size:.82rem;color:#667085;background:#f3f6fb;padding:3px 10px;border-radius:999px;margin-bottom:3px;font-weight:700}
+.ph-visual{font-size:2.9rem;line-height:1;margin:2px 0}
+.ph-text{background:#fff;border-radius:16px;padding:11px 15px;width:100%;max-width:420px;text-align:center;font-size:1.08rem;line-height:1.35;font-weight:900;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:pointer}
+.ph-zh-btn{background:none;border:1px dashed #b8c1cc;border-radius:10px;padding:3px 12px;font-size:.82rem;color:#8792a2;cursor:pointer;margin:5px 0 2px}
+.ph-zh-hint{display:none;font-size:.9rem;color:#667085;text-align:center;min-height:20px}
+.ph-ai-badge{font-size:.78rem;padding:3px 10px;border-radius:999px;background:#f0f0f0;color:#667085;margin:3px 0}
+.ph-rec-btn{background:linear-gradient(135deg,var(--orange),#FF6B9D);color:#fff;border:none;border-radius:50%;width:64px;height:64px;font-size:1.8rem;cursor:pointer;box-shadow:0 4px 16px rgba(255,154,60,.4);display:flex;align-items:center;justify-content:center;margin:4px 0}
+.ph-result{font-size:1rem;font-weight:800;text-align:center;min-height:24px;margin:2px 0}.ph-after{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+.fq-q{font-size:1.08rem;font-weight:900;text-align:center;line-height:1.35;margin-bottom:8px;white-space:pre-line}
+.fq-speaker{font-size:2.8rem;cursor:pointer;margin-bottom:5px}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:50}
+.cel-mascot{font-size:4.8rem;animation:bounce 1.5s ease-in-out infinite}.cel-title{font-size:1.9rem;font-weight:900;text-align:center;line-height:1.2}.cel-score{font-size:2.7rem;font-weight:900;color:var(--blue);margin:12px 0 18px}
+
+@media (min-width:700px) and (min-height:600px){
+  .top-bar{max-width:min(1180px,96vw);padding:clamp(14px,1.8vh,22px) clamp(28px,4vw,56px) clamp(8px,1.2vh,14px);gap:clamp(16px,2vw,24px)}
+  .prog-wrap{height:clamp(14px,1.8vh,20px)}.stars-badge{font-size:clamp(1.35rem,2vw,1.75rem);padding:8px 20px}
+  .screen{max-width:min(1180px,96vw);padding:clamp(14px,2vh,28px) clamp(28px,4vw,56px) clamp(16px,2vh,28px);justify-content:center;gap:clamp(10px,1.4vh,20px);position:relative}
+  .mascot-bottom{position:absolute;right:clamp(20px,3vw,42px);bottom:clamp(12px,2vh,24px);margin:0;font-size:clamp(2.8rem,5vw,4rem)}
+  .sec-label{font-size:clamp(1.35rem,2.4vw,2rem)}
+  .btn,.btn-start{min-height:clamp(62px,7vh,84px);padding:clamp(16px,2vh,24px) clamp(30px,4vw,56px);font-size:clamp(1.2rem,2.1vw,1.65rem);border-radius:24px}
+  .cover-mascot,.cel-mascot{font-size:clamp(7rem,14vw,11rem)}.cover-title,.cel-title{font-size:clamp(3rem,5.5vw,4.5rem)}.cover-sub{font-size:clamp(1.35rem,2.3vw,1.9rem)}
+  .cover-table{width:min(760px,82vw);grid-template-columns:repeat(3,1fr);gap:16px;padding:18px}.cover-place{flex-direction:column}.plate{width:clamp(84px,10vw,120px);height:clamp(62px,7vw,86px);font-size:clamp(1.8rem,3vw,2.8rem)}.meal-tag{font-size:clamp(1.2rem,2vw,1.7rem)}
+  .meal-counter,.food-counter,.lc-round,.table-round,.like-round,.ph-idx,.fq-progress{font-size:clamp(1.05rem,1.7vw,1.35rem)}
+  .meal-card{max-width:min(620px,70vw);padding:clamp(34px,4vh,52px);gap:14px}.meal-emoji{font-size:clamp(7rem,13vw,10rem)}.meal-en{font-size:clamp(2.3rem,4vw,3.3rem)}.meal-zh{font-size:clamp(1.35rem,2.3vw,2rem)}.meal-time{font-size:clamp(1.1rem,1.8vw,1.45rem);padding:7px 22px}
+  .food-grid{max-width:min(860px,86vw);grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.8vw,22px)}.food-tile{min-height:clamp(118px,14vh,160px);border-radius:24px;padding:14px 8px}.food-em{font-size:clamp(3.4rem,6vw,5rem)}.food-en{font-size:clamp(1rem,1.7vw,1.35rem)}.food-zh{font-size:clamp(.85rem,1.4vw,1.05rem)}
+  .speaker,.fq-speaker{font-size:clamp(4.8rem,9vw,7rem)}.lc-grid,.fq-opts{max-width:min(760px,84vw);gap:clamp(18px,2.5vw,30px)}.pick-opt{min-height:clamp(110px,14vh,160px);border-radius:28px;font-size:clamp(1.15rem,1.9vw,1.45rem)}.pick-opt .big{font-size:clamp(3.8rem,7vw,5.4rem)}
+  .table-area{max-width:min(860px,84vw);padding:18px}.table-food{width:min(360px,48vw);padding:20px}.table-food .em{font-size:clamp(5rem,9vw,7rem)}.table-food .word{font-size:clamp(1.7rem,3vw,2.4rem)}.plate-row{grid-template-columns:repeat(3,1fr);gap:16px}.plate-btn{min-height:clamp(86px,11vh,120px);border-radius:24px;font-size:clamp(1.15rem,2vw,1.55rem);flex-direction:column;justify-content:center}.plate-mini{width:clamp(64px,8vw,86px);height:clamp(48px,6vw,62px)}
+  .like-card{max-width:min(820px,84vw)}.like-head{grid-template-columns:clamp(96px,12vw,140px) 1fr clamp(110px,13vw,170px);min-height:clamp(140px,18vh,190px)}.face{font-size:clamp(3.5rem,6vw,5rem)}.like-sentence{font-size:clamp(1.6rem,3vw,2.35rem)}.like-food{font-size:clamp(4.5rem,8vw,6.5rem)}.like-answers button{font-size:clamp(1.3rem,2.3vw,1.85rem);min-height:clamp(82px,10vh,112px)}
+  .ph-sub,.ph-zh-btn,.ph-zh-hint,.ph-ai-badge{font-size:clamp(1rem,1.6vw,1.25rem)}.ph-visual{font-size:clamp(4.2rem,8vw,6.5rem)}.ph-text{max-width:min(820px,84vw);font-size:clamp(1.65rem,3vw,2.45rem);padding:clamp(18px,2.5vh,30px) clamp(28px,4vw,52px);border-radius:24px}.ph-rec-btn{width:clamp(86px,10vh,112px);height:clamp(86px,10vh,112px);font-size:clamp(2.4rem,4vw,3.2rem)}.ph-result{font-size:clamp(1.25rem,2vw,1.7rem);min-height:34px}
+  .fq-q{font-size:clamp(1.45rem,2.6vw,2.1rem);max-width:min(820px,84vw)}.cel-score{font-size:clamp(3.6rem,6vw,5rem)}
+}
+@media (max-height:760px) and (min-width:700px){.screen{gap:9px;padding-top:8px;padding-bottom:10px}.cover-mascot,.cel-mascot{font-size:clamp(5.6rem,11vw,8rem)}.meal-emoji{font-size:clamp(5.6rem,10vw,8rem)}.food-tile{min-height:98px}.ph-visual{font-size:clamp(3.4rem,6vw,5rem)}}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="top-bar">
+  <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="stars-badge">⭐ <span id="star-count">0</span></div>
+</div>
+<div id="fb-overlay"><div id="fb-box"></div></div>
+
+<div class="screen active" id="s0">
+  <div class="cover-wrap">
+    <div class="cover-mascot">🍽️</div>
+    <div class="cover-title">What's for Dinner?<br>今天吃什么？</div>
+    <div class="cover-sub">学三餐、食物和礼貌点餐</div>
+    <div class="cover-table tablecloth">
+      <div class="cover-place"><div class="plate">🥣</div><div class="meal-tag">Breakfast</div></div>
+      <div class="cover-place"><div class="plate">🥪</div><div class="meal-tag">Lunch</div></div>
+      <div class="cover-place"><div class="plate">🍝</div><div class="meal-tag">Dinner</div></div>
+    </div>
+    <button class="btn-start" onclick="goTo(1)">开始学习 →</button>
+  </div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s1">
+  <div class="sec-label">三餐卡片 🍽️</div>
+  <div class="meal-counter" id="meal-counter">1 / 3</div>
+  <div class="meal-card" onclick="speakMeal()">
+    <div class="meal-emoji" id="meal-emoji"></div>
+    <div class="meal-en" id="meal-en"></div>
+    <div class="meal-zh" id="meal-zh"></div>
+    <div class="meal-time" id="meal-time"></div>
+  </div>
+  <div class="meal-nav">
+    <button class="btn btn-gray" id="meal-prev" onclick="mealNav(-1)">← 上一张</button>
+    <button class="btn btn-blue" id="meal-next" onclick="mealNav(1)">下一张 →</button>
+  </div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s2">
+  <div class="sec-label">食物点一点 🧺</div>
+  <div class="food-counter" id="food-counter">点亮 0 / 12</div>
+  <div class="food-grid" id="food-grid"></div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s3">
+  <div class="sec-label">听音选图 🔊</div>
+  <div class="lc-round" id="lc-round">1 / 9</div>
+  <div class="speaker" onclick="lcSpeak()">🔊</div>
+  <div class="lc-grid" id="lc-grid"></div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s4">
+  <div class="sec-label">放到哪一餐？ 🍽️</div>
+  <div class="table-round" id="table-round">第 1 题 / 共 4 题</div>
+  <div class="table-area tablecloth">
+    <div class="table-food"><div class="em" id="table-em"></div><div class="word" id="table-word"></div></div>
+    <div class="plate-row" id="plate-row"></div>
+  </div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s5">
+  <div class="sec-label">Would you like...? 🙋</div>
+  <div class="like-round" id="like-round">第 1 题 / 共 5 题</div>
+  <div class="speaker" onclick="likeSpeak()">🔊</div>
+  <div class="like-card">
+    <div class="like-head">
+      <div class="face" id="like-face"></div>
+      <div class="like-sentence" id="like-sentence"></div>
+      <div class="like-food" id="like-food"></div>
+    </div>
+    <div class="like-answers">
+      <button onclick="likePick(true)">Yes, please</button>
+      <button onclick="likePick(false)">No, thanks</button>
+    </div>
+  </div>
+  <div class="like-prompt" id="like-prompt"></div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s6">
+  <div class="sec-label">跟读练习 🎤</div>
+  <div class="ph-sub">Dinner words & polite asking</div>
+  <div class="ph-idx" id="ph-idx">第 1 句 / 共 6 句</div>
+  <div class="ph-visual" id="ph-visual"></div>
+  <div class="ph-text" id="ph-text" onclick="phSpeak()"></div>
+  <button class="ph-zh-btn" onclick="toggleZh()">看中文 👁</button>
+  <div class="ph-zh-hint" id="ph-zh"></div>
+  <div class="ph-ai-badge" id="ph-badge">🤖 模型加载中…</div>
+  <button class="ph-rec-btn" id="ph-rec-btn">🎙️</button>
+  <div class="ph-result" id="ph-result"></div>
+  <div class="ph-after" id="ph-after"></div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s7">
+  <div class="sec-label">综合测验 🏆</div>
+  <div class="fq-progress" id="fq-progress">第 1 题 / 共 5 题</div>
+  <div class="fq-speaker" id="fq-speaker" onclick="fqPlay()" style="display:none">🔊</div>
+  <div class="fq-q" id="fq-q"></div>
+  <div class="fq-opts" id="fq-opts"></div>
+  <div class="mascot-bottom">🐣</div>
+</div>
+
+<div class="screen" id="s8">
+  <div class="cover-wrap">
+    <div class="cel-mascot">🐔</div>
+    <div class="cel-title">晚餐英语学会啦！</div>
+    <div class="cel-score" id="cel-score">0 / 100 ⭐</div>
+    <button class="btn btn-green" onclick="resetAll()">再学一遍 🔄</button>
+  </div>
+</div>
+
+<script>
+// Star budget: 6(S1)+12(S2)+18(S3)+12(S4)+15(S5)+22(S6)+15(S7)=100 ✓
+const TOTAL=9;
+const LS_KEY='xx_meals_stars';
+let stars=0;
+let _timers=[],_streams=[];
+
+const MEALS=[
+  {id:'breakfast',em:'🥣',en:'Breakfast',zh:'早餐',time:'morning'},
+  {id:'lunch',em:'🥪',en:'Lunch',zh:'午餐',time:'noon'},
+  {id:'dinner',em:'🍝',en:'Dinner',zh:'晚餐',time:'evening'}
+];
+const FOODS=[
+  {em:'🥦',en:'vegetables',zh:'蔬菜',meal:'lunch'},
+  {em:'🍎',en:'fruit',zh:'水果',meal:'breakfast'},
+  {em:'🍝',en:'pasta',zh:'意面',meal:'dinner'},
+  {em:'🥪',en:'sandwich',zh:'三明治',meal:'lunch'},
+  {em:'🍔',en:'burger',zh:'汉堡',meal:'lunch'},
+  {em:'🍕',en:'pizza',zh:'披萨',meal:'dinner'},
+  {em:'🥣',en:'yoghurt',zh:'酸奶',meal:'breakfast'},
+  {em:'🍚',en:'rice',zh:'米饭',meal:'dinner'},
+  {em:'🍟',en:'fries',zh:'薯条',meal:'lunch'},
+  {em:'🍜',en:'noodles',zh:'面条',meal:'lunch'},
+  {em:'🧋',en:'bubble tea',zh:'珍珠奶茶',meal:'lunch'},
+  {em:'🍗',en:'chicken',zh:'鸡肉',meal:'dinner'}
+];
+const PHRASES=[
+  {em:'🍽️',en:"What's for dinner?",zh:'晚餐吃什么？'},
+  {em:'🍕',en:'Would you like pizza?',zh:'你想要披萨吗？'},
+  {em:'😊',en:'Yes, please.',zh:'好的，请给我。'},
+  {em:'😅',en:'No, thanks.',zh:'不了，谢谢。'},
+  {em:'🍝',en:'I have pasta for dinner.',zh:'我晚餐吃意面。'},
+  {em:'🍚🍗',en:'I like rice and chicken.',zh:'我喜欢米饭和鸡肉。'}
+];
+
+function rand(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=rand(0,i);[b[i],b[j]]=[b[j],b[i]]}return b}
+function getSpeechTrigger(){
+  const ev=window.event;
+  const el=ev&&ev.currentTarget instanceof HTMLElement?ev.currentTarget:null;
+  if(!el)return null;
+  if(el.matches('button')&&(el.textContent.includes('🔊')||el.classList.contains('btn-snd')))return el;
+  if(el.classList.contains('speaker')||el.classList.contains('fq-speaker'))return el;
+  return null;
+}
+function lockSpeechTrigger(el){
+  if(!el)return function(){};
+  const isBtn='disabled' in el,wasDisabled=isBtn?el.disabled:null;
+  el.classList.add('is-audio-disabled');
+  if(isBtn)el.disabled=true;else{el.setAttribute('aria-disabled','true');el.style.pointerEvents='none'}
+  return function(){el.classList.remove('is-audio-disabled');if(isBtn)el.disabled=wasDisabled;else{el.removeAttribute('aria-disabled');el.style.pointerEvents=''}};
+}
+function speak(text,rate=.85){
+  const unlock=lockSpeechTrigger(getSpeechTrigger());
+  return new Promise(resolve=>{
+    if(!window.speechSynthesis){unlock();resolve();return}
+    const u=new SpeechSynthesisUtterance(text);let done=false;
+    const finish=()=>{if(done)return;done=true;unlock();resolve()};
+    u.lang='en-US';u.rate=rate;u.onend=finish;u.onerror=finish;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+function addStars(n,x,y){
+  n=Math.max(0,Math.min(n,100-stars));if(n<=0)return;
+  stars+=n;
+  document.getElementById('star-count').textContent=stars;
+  try{localStorage.setItem(LS_KEY,stars)}catch(e){}
+  if(x!==undefined){
+    const el=document.createElement('div');
+    el.className='star-pop';el.textContent='+'+n+'⭐';el.style.cssText=`left:${x-20}px;top:${y-30}px`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1000);
+  }
+}
+function awardStarsOnce(key,n,x,y){
+  window._starAwards=window._starAwards||new Map();
+  const prev=window._starAwards.get(key)||0;
+  const gain=Math.max(0,n-prev);
+  if(gain>0){window._starAwards.set(key,n);addStars(gain,x,y);}
+}
+function awardStarsCapped(key,n,max,x,y){
+  window._starBuckets=window._starBuckets||new Map();
+  const used=window._starBuckets.get(key)||0;
+  const gain=Math.max(0,Math.min(n,max-used));
+  if(gain>0){window._starBuckets.set(key,used+gain);addStars(gain,x,y);}
+}
+function noteMistake(key){
+  window._starMistakes=window._starMistakes||new Map();
+  window._starMistakes.set(key,(window._starMistakes.get(key)||0)+1);
+}
+function bonusAfterMistakes(key,base){
+  window._starMistakes=window._starMistakes||new Map();
+  return Math.max(0,base-(window._starMistakes.get(key)||0));
+}
+function resetStarTracking(){
+  window._starAwards=new Map();
+  window._starBuckets=new Map();
+  window._starMistakes=new Map();
+}
+function beep(freq=880,type='sine',dur=.15){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.3,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function showFB(msg,cb){
+  const ov=document.getElementById('fb-overlay'),box=document.getElementById('fb-box');
+  box.innerHTML=msg;ov.classList.add('show');
+  const t=setTimeout(()=>{ov.classList.remove('show');if(cb)cb()},1400);
+  _timers.push(t);
+}
+function cleanupTimers(){
+  _timers.forEach(clearTimeout);_timers=[];
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  _streams.forEach(s=>{try{s.getTracks().forEach(t=>t.stop())}catch(e){}});
+  _streams=[];
+}
+function goTo(n){
+  cleanupTimers();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('prog').style.width=Math.round(n/(TOTAL-1)*100)+'%';
+  ({1:initMeals,2:initFoodGrid,3:initLC,4:initTable,5:initLike,6:initPh,7:initFQ,8:showCel}[n]||function(){})();
+}
+window.goto=function(n){
+  if(n===undefined){console.log('0:封面 1:三餐卡片 2:食物点一点 3:听音选图 4:三餐分盘 5:Would you like 6:跟读 7:综合测验 8:庆典');return}
+  goTo(n);
+};
+function resetAll(){
+  resetStarTracking();
+  lessonDoneRecorded=false;
+  stars=0;try{localStorage.removeItem(LS_KEY)}catch(e){}
+  document.getElementById('star-count').textContent='0';goTo(0);
+}
+function phraseMatch(expected,got){
+  const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+  const ew=new Set(norm(expected)),gw=new Set(norm(got));let ov=0;
+  gw.forEach(w=>{if(ew.has(w))ov++});
+  return ew.size?ov/ew.size:0;
+}
+
+let mealIdx=0,mealDone=false;
+function initMeals(){mealIdx=0;mealDone=false;renderMeal();setTimeout(()=>speak(MEALS[0].en),300)}
+function renderMeal(){
+  const m=MEALS[mealIdx];
+  document.getElementById('meal-counter').textContent=(mealIdx+1)+' / '+MEALS.length;
+  document.getElementById('meal-emoji').textContent=m.em;
+  document.getElementById('meal-en').textContent=m.en;
+  document.getElementById('meal-zh').textContent=m.zh;
+  document.getElementById('meal-time').textContent=m.time;
+  document.getElementById('meal-prev').style.display=mealIdx===0?'none':'';
+  const nb=document.getElementById('meal-next');
+  nb.textContent=mealIdx===MEALS.length-1?'三餐学完！🎉':'下一张 →';
+  nb.className=mealIdx===MEALS.length-1?'btn btn-purple':'btn btn-blue';
+}
+function speakMeal(){speak(MEALS[mealIdx].en)}
+function mealNav(dir){
+  if(dir===1&&mealIdx===MEALS.length-1){
+    if(!mealDone){mealDone=true;addStars(6,window.innerWidth/2,120)}
+    showFB('🎉 三餐学完！+6⭐',()=>goTo(2));return;
+  }
+  mealIdx=Math.max(0,Math.min(MEALS.length-1,mealIdx+dir));
+  renderMeal();speak(MEALS[mealIdx].en);
+}
+
+let foodTouched=new Set();
+function initFoodGrid(){
+  foodTouched=new Set();renderFoodGrid();
+}
+function renderFoodGrid(){
+  document.getElementById('food-counter').textContent='点亮 '+foodTouched.size+' / '+FOODS.length;
+  const grid=document.getElementById('food-grid');grid.innerHTML='';
+  FOODS.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.className='food-tile'+(foodTouched.has(i)?' done':'');
+    b.innerHTML='<div class="food-em">'+f.em+'</div><div class="food-en">'+f.en+'</div><div class="food-zh">'+f.zh+'</div>';
+    b.onclick=()=>foodTap(i,b);grid.appendChild(b);
+  });
+}
+function foodTap(i,btn){
+  speak(FOODS[i].en);
+  if(foodTouched.has(i))return;
+  foodTouched.add(i);btn.classList.add('done');addStars(1,btn.getBoundingClientRect().left+35,btn.getBoundingClientRect().top+25);
+  document.getElementById('food-counter').textContent='点亮 '+foodTouched.size+' / '+FOODS.length;
+  if(foodTouched.size===FOODS.length)showFB('🎉 食物都认识了！+12⭐',()=>goTo(3));
+}
+
+let lcOrder=[],lcIdx=0,lcLocked=false;
+function initLC(){lcOrder=shuffle([...Array(FOODS.length).keys()]).slice(0,9);lcIdx=0;showLCRound()}
+function lcSpeak(){if(lcIdx<lcOrder.length)speak(FOODS[lcOrder[lcIdx]].en)}
+function showLCRound(){
+  lcLocked=false;
+  const target=lcOrder[lcIdx],grid=document.getElementById('lc-grid');
+  document.getElementById('lc-round').textContent=(lcIdx+1)+' / '+lcOrder.length;
+  const opts=shuffle([target,...shuffle(FOODS.map((_,i)=>i).filter(i=>i!==target)).slice(0,3)]);
+  grid.innerHTML='';
+  opts.forEach(i=>{
+    const f=FOODS[i],b=document.createElement('button');
+    b.className='pick-opt';b.innerHTML='<div class="big">'+f.em+'</div><div>'+f.zh+'</div>';
+    b.onclick=()=>handleLC(b,i===target);grid.appendChild(b);
+  });
+  const t=setTimeout(()=>speak(FOODS[target].en),300);_timers.push(t);
+}
+function handleLC(btn,correct){
+  if(lcLocked)return;
+  if(correct){
+    lcLocked=true;btn.classList.add('correct');beep(880);addStars(2,btn.getBoundingClientRect().left+40,btn.getBoundingClientRect().top+25);
+    const t=setTimeout(()=>{lcIdx++;if(lcIdx>=lcOrder.length)showFB('🎉 听音选图完成！',()=>goTo(4));else showLCRound()},650);_timers.push(t);
+  }else{
+    btn.classList.add('wrong');beep(220,'sawtooth',.25);
+    const t=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t);
+  }
+}
+
+let tableTasks=[],tableIdx=0,tableLocked=false;
+function initTable(){
+  tableTasks=shuffle([
+    FOODS.findIndex(f=>f.en==='fruit'),
+    FOODS.findIndex(f=>f.en==='sandwich'),
+    FOODS.findIndex(f=>f.en==='pasta'),
+    FOODS.findIndex(f=>f.en==='rice')
+  ]);
+  tableIdx=0;renderTable();
+}
+function renderTable(){
+  tableLocked=false;
+  const f=FOODS[tableTasks[tableIdx]];
+  document.getElementById('table-round').textContent='第 '+(tableIdx+1)+' 题 / 共 '+tableTasks.length+' 题';
+  document.getElementById('table-em').textContent=f.em;
+  document.getElementById('table-word').textContent=f.en;
+  const row=document.getElementById('plate-row');row.innerHTML='';
+  MEALS.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='plate-btn';b.innerHTML='<span class="plate-mini">'+m.em+'</span><span>'+m.en+'<br><small>'+m.zh+'</small></span>';
+    b.onclick=()=>tablePick(b,m.id===f.meal);row.appendChild(b);
+  });
+  const t=setTimeout(()=>speak(f.en),300);_timers.push(t);
+}
+function tablePick(btn,correct){
+  if(tableLocked)return;
+  if(correct){
+    tableLocked=true;btn.classList.add('correct');beep(880);addStars(3,btn.getBoundingClientRect().left+50,btn.getBoundingClientRect().top+25);
+    const t=setTimeout(()=>{tableIdx++;if(tableIdx>=tableTasks.length)showFB('🍽️ 餐盘摆好了！',()=>goTo(5));else renderTable()},650);_timers.push(t);
+  }else{
+    btn.classList.add('wrong');beep(220,'sawtooth',.25);
+    const t=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t);
+  }
+}
+
+let likeQs=[],likeIdx=0,likeLocked=false;
+function initLike(){
+  likeQs=[
+    {food:'fries',want:false,face:'😢'},
+    {food:'noodles',want:true,face:'😊'},
+    {food:'chicken',want:true,face:'😊'},
+    {food:'pizza',want:false,face:'😢'},
+    {food:'bubble tea',want:false,face:'😢'}
+  ].map(q=>({...q,idx:FOODS.findIndex(f=>f.en===q.food)}));
+  likeIdx=0;renderLike();
+}
+function renderLike(){
+  likeLocked=false;
+  document.getElementById('like-round').textContent='第 '+(likeIdx+1)+' 题 / 共 '+likeQs.length+' 题';
+  const q=likeQs[likeIdx],f=FOODS[q.idx];
+  document.getElementById('like-face').textContent=q.face;
+  document.getElementById('like-sentence').textContent='Would you like '+f.en+'?';
+  document.getElementById('like-food').textContent=f.em;
+  document.getElementById('like-prompt').textContent='';
+  document.querySelectorAll('.like-answers button').forEach(b=>{b.className='';b.disabled=false});
+  const t=setTimeout(()=>speak('Would you like '+f.en+'?'),300);_timers.push(t);
+}
+function likeSpeak(){const q=likeQs[likeIdx],f=FOODS[q.idx];speak('Would you like '+f.en+'?')}
+function likePick(yes){
+  if(likeLocked)return;
+  const q=likeQs[likeIdx],btns=[...document.querySelectorAll('.like-answers button')],btn=btns[yes?0:1];
+  if(yes===q.want){
+    likeLocked=true;btn.classList.add('correct');btns.forEach(b=>b.disabled=true);beep(880);
+    document.getElementById('like-prompt').textContent=yes?'Yes, please.':'No, thanks.';
+    speak(yes?'Yes, please.':'No, thanks.');addStars(3,btn.getBoundingClientRect().left+50,btn.getBoundingClientRect().top+20);
+    const t=setTimeout(()=>{likeIdx++;if(likeIdx>=likeQs.length)showFB('🎉 礼貌回答完成！',()=>goTo(6));else renderLike()},850);_timers.push(t);
+  }else{
+    btn.classList.add('wrong');beep(220,'sawtooth',.25);
+    document.getElementById('like-prompt').textContent='再看看表情 🤔';
+    const t=setTimeout(()=>{btn.classList.remove('wrong');document.getElementById('like-prompt').textContent=''},500);_timers.push(t);
+  }
+}
+
+let phIdx=0,phAttempts=0,phRecording=false,phRecorder=null,phChunks=[];
+function initPh(){phIdx=0;phAttempts=0;renderPh();updateBadge()}
+window._onWhisperReady=()=>updateBadge();
+function updateBadge(){
+  const el=document.getElementById('ph-badge');if(!el)return;
+  if(window._whisperPipe===undefined)el.textContent='🤖 模型加载中…';
+  else if(window._whisperPipe===null)el.textContent='🤖 降级模式（✅对比）';
+  else el.textContent='🤖 AI识别就绪 ✅';
+}
+function phSpeak(){speak(PHRASES[phIdx].en,.8)}
+function toggleZh(){const el=document.getElementById('ph-zh');el.style.display=el.style.display==='none'?'block':'none'}
+function renderPh(){
+  const p=PHRASES[phIdx];
+  document.getElementById('ph-idx').textContent='第 '+(phIdx+1)+' 句 / 共 '+PHRASES.length+' 句';
+  document.getElementById('ph-visual').textContent=p.em;
+  document.getElementById('ph-text').textContent=p.en;
+  document.getElementById('ph-zh').textContent=p.zh;
+  document.getElementById('ph-zh').style.display='none';
+  document.getElementById('ph-result').textContent='';
+  document.getElementById('ph-after').innerHTML='';
+  phAttempts=0;
+  const rb=document.getElementById('ph-rec-btn');
+  rb.innerHTML='🎙️';rb.classList.remove('pulse');rb.disabled=false;rb.onclick=()=>phRecord();
+  const t=setTimeout(()=>speak(p.en,.8),400);_timers.push(t);
+}
+async function phRecord(){
+  if(phRecording)return;phRecording=true;
+  const rb=document.getElementById('ph-rec-btn');
+  rb.innerHTML='⏳';rb.classList.add('pulse');rb.disabled=true;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    _streams.push(stream);phChunks=[];phRecorder=new MediaRecorder(stream);
+    phRecorder.ondataavailable=e=>phChunks.push(e.data);
+    phRecorder.onstop=async()=>{
+      const blob=new Blob(phChunks,{type:'audio/webm'});
+      phChunks=[];stream.getTracks().forEach(t=>t.stop());_streams=_streams.filter(s=>s!==stream);
+      phRecording=false;rb.classList.remove('pulse');rb.innerHTML='🎙️';rb.disabled=false;rb.onclick=()=>phRecord();
+      await phProcess(blob);
+    };
+    phRecorder.start();rb.innerHTML='⏹️';rb.disabled=false;
+    rb.onclick=()=>{if(phRecorder&&phRecorder.state==='recording')phRecorder.stop()};
+    const t=setTimeout(()=>{if(phRecorder&&phRecorder.state==='recording')phRecorder.stop()},5000);_timers.push(t);
+  }catch(e){
+    phRecording=false;rb.classList.remove('pulse');rb.innerHTML='🎙️';rb.disabled=false;rb.onclick=()=>phRecord();
+    document.getElementById('ph-result').textContent='❌ 无法访问麦克风';
+  }
+}
+async function phProcess(blob){
+  const p=PHRASES[phIdx];phAttempts++;
+  const resultEl=document.getElementById('ph-result'),afterEl=document.getElementById('ph-after');
+  await speak(p.en,.8);
+  setTimeout(()=>{const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})},400);
+  let score=null;
+  if(window._whisperPipe){
+    try{
+      const ab=await blob.arrayBuffer();
+      const actx=new AudioContext({sampleRate:16000});
+      const dec=await actx.decodeAudioData(ab);
+      const ch=dec.getChannelData(0);
+      const res=await Promise.race([window._whisperPipe({audio:ch,sampling_rate:16000}),new Promise(r=>setTimeout(()=>r(null),20000))]);
+      if(res&&res.text){score=phraseMatch(p.en,res.text);console.log('[Whisper] expected:',p.en,'got:',res.text,'score:',score.toFixed(2))}
+    }catch(e){console.warn('[Whisper] error',e)}
+  }
+  afterEl.innerHTML='';
+  if(score===null){resultEl.textContent='✅ 对比完成';phAddBtn(afterEl,false);return}
+  let st=0,label='';
+  if(score>=.85){st=3;label='🏆🌟🌟🌟 完美！';launchConfetti()}
+  else if(score>=.70){st=3;label='🌟🌟🌟 太棒了！'}
+  else if(score>=.55){st=2;label='🌟🌟 很好！'}
+  else if(score>=.40){st=1;label='🌟 读对了！'}
+  else if(phAttempts>=3){label='🎧 先听清楚';resultEl.textContent=label;phAddBtn(afterEl,true);return}
+  else if(score>=.20){resultEl.textContent='💪 快到了，再试！';const t=setTimeout(()=>phRecord(),1000);_timers.push(t);return}
+  else{resultEl.textContent='🎧 先听清楚，再来！';const t=setTimeout(()=>phRecord(),1200);_timers.push(t);return}
+  resultEl.textContent=label;if(st>0)awardStarsOnce('ph-'+phIdx,st,window.innerWidth/2,220);phAddBtn(afterEl,false);
+}
+function phAddBtn(afterEl,forced){
+  const b1=document.createElement('button');
+  b1.className='btn btn-green';b1.textContent=forced?'我学会了 →':'我读对了 →';b1.onclick=()=>phNext();afterEl.appendChild(b1);
+  const b2=document.createElement('button');
+  b2.className='btn btn-gray';b2.textContent='再试一次 🔄';b2.onclick=()=>{afterEl.innerHTML='';document.getElementById('ph-result').textContent='';phRecord()};afterEl.appendChild(b2);
+}
+function phNext(){
+  if(phIdx===PHRASES.length-1){addStars(4,window.innerWidth/2,200);showFB('🎉 跟读完成！+4⭐',()=>goTo(7))}
+  else{phIdx++;renderPh()}
+}
+
+let fqQs=[],fqIdx=0,fqLocked=false;
+function initFQ(){
+  fqIdx=0;fqLocked=false;
+  fqQs=shuffle([
+    {type:'listen',q:'听一听，是哪个食物？',target:2,opts:shuffle([2,3,7,9])},
+    {type:'meal',q:'Dinner 是哪一餐？',target:'dinner'},
+    {type:'yesno',q:'看到开心表情，应该怎么回答？\nWould you like chicken?',target:true},
+    {type:'identify',q:'这是什么食物？选英文单词',target:10,opts:shuffle([10,8,9,11])},
+    {type:'fill',q:'Would you like ___?\n选出图片对应的食物',target:5,opts:shuffle([5,2,4,8])}
+  ]);
+  renderFQ();
+}
+function renderFQ(){
+  fqLocked=false;
+  const q=fqQs[fqIdx],qEl=document.getElementById('fq-q'),opts=document.getElementById('fq-opts'),sp=document.getElementById('fq-speaker');
+  document.getElementById('fq-progress').textContent='第 '+(fqIdx+1)+' 题 / 共 '+fqQs.length+' 题';
+  opts.innerHTML='';sp.style.display=q.type==='listen'?'block':'none';
+  if(q.type==='listen'){qEl.textContent=q.q;const t=setTimeout(()=>speak(FOODS[q.target].en),300);_timers.push(t);renderFoodOpts(q)}
+  else if(q.type==='meal'){
+    qEl.textContent=q.q;
+    MEALS.forEach(m=>{const b=document.createElement('button');b.className='pick-opt';b.innerHTML='<div class="big">'+m.em+'</div><div>'+m.en+'</div>';b.onclick=()=>fqPick(b,m.id===q.target);opts.appendChild(b)});
+  }else if(q.type==='yesno'){
+    qEl.innerHTML='<div style="font-size:2.8rem">😊 🍗</div>'+q.q;
+    [{txt:'Yes, please',yes:true},{txt:'No, thanks',yes:false}].forEach(o=>{const b=document.createElement('button');b.className='pick-opt';b.innerHTML='<div>'+o.txt+'</div>';b.onclick=()=>fqPick(b,o.yes===q.target);opts.appendChild(b)});
+  }else if(q.type==='identify'){
+    qEl.innerHTML='<div style="font-size:3rem">'+FOODS[q.target].em+'</div>'+q.q;renderWordOpts(q);
+  }else{
+    qEl.innerHTML='<div style="font-size:3rem">'+FOODS[q.target].em+'</div>'+q.q;renderFoodOpts(q);
+  }
+}
+function renderFoodOpts(q){
+  const opts=document.getElementById('fq-opts');
+  q.opts.forEach(i=>{const f=FOODS[i],b=document.createElement('button');b.className='pick-opt';b.innerHTML='<div class="big">'+f.em+'</div><div>'+f.en+'</div>';b.onclick=()=>fqPick(b,i===q.target);opts.appendChild(b)});
+}
+function renderWordOpts(q){
+  const opts=document.getElementById('fq-opts');
+  q.opts.forEach(i=>{const f=FOODS[i],b=document.createElement('button');b.className='pick-opt';b.innerHTML='<div>'+f.en+'</div><small>'+f.zh+'</small>';b.onclick=()=>fqPick(b,i===q.target);opts.appendChild(b)});
+}
+function fqPlay(){speak(FOODS[fqQs[fqIdx].target].en)}
+function fqPick(btn,correct){
+  if(fqLocked)return;
+  if(correct){
+    fqLocked=true;btn.classList.add('correct');beep(880);addStars(3,btn.getBoundingClientRect().left+45,btn.getBoundingClientRect().top+25);
+    const t=setTimeout(()=>{fqIdx++;if(fqIdx>=fqQs.length)showFB('🏆 测验完成！',()=>showCel());else renderFQ()},700);_timers.push(t);
+  }else{
+    btn.classList.add('wrong');beep(220,'sawtooth',.25);
+    const t=setTimeout(()=>btn.classList.remove('wrong'),450);_timers.push(t);
+  }
+}
+
+let lessonDoneRecorded=false;
+function getLessonDoneKey(){
+  const file=(location.pathname.split('/').pop()||'lesson').replace(/\.html$/,'');
+  return 'xx_lesson_done_'+file;
+}
+function recordLessonDone(){
+  if(lessonDoneRecorded)return;
+  lessonDoneRecorded=true;
+  try{
+    const key=getLessonDoneKey();
+    const count=parseInt(localStorage.getItem(key)||'0',10)||0;
+    localStorage.setItem(key,String(count+1));
+  }catch(e){}
+}
+function showCel(){
+  recordLessonDone();
+  cleanupTimers();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s8').classList.add('active');
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('cel-score').textContent=stars+' / 100 ⭐';
+  launchConfetti();
+}
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas'),ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const cols=['#1677C8','#FFD93D','#FF9A3C','#6BCB77','#FF6B6B','#845EC2'];
+  const pieces=Array.from({length:140},()=>({x:Math.random()*canvas.width,y:-10,w:7+Math.random()*10,h:4+Math.random()*8,c:cols[rand(0,cols.length-1)],r:Math.random()*360,vx:(Math.random()-.5)*4,vy:1.5+Math.random()*3.5,vr:(Math.random()-.5)*6}));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.vy+=.05});
+    if(pieces.some(p=>p.y<canvas.height+20))requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  requestAnimationFrame(draw);
+}
+</script>
+
+<script type="module">
+import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@xenova/transformers@2/dist/transformers.min.js';
+env.remoteHost='https://jtest.jiguang.cn/english/models';
+env.remotePathTemplate='{model}';
+env.allowLocalModels=false;
+pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')
+  .then(p=>{window._whisperPipe=p;if(window._onWhisperReady)window._onWhisperReady();})
+  .catch(()=>{window._whisperPipe=null;if(window._onWhisperReady)window._onWhisperReady();});
+</script>
+</body>
+</html>

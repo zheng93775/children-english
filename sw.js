@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v20260706-1113';
+const CACHE_VERSION = 'v20260707-meals';
 const CACHE_NAME = `english-lessons-${CACHE_VERSION}`;
 const SCOPE = '/english/';
 
@@ -15,6 +15,7 @@ const FILES_TO_CACHE = [
   `${SCOPE}lessons/schoolbag.html`,
   `${SCOPE}lessons/verbs.html`,
   `${SCOPE}lessons/numbers.html`,
+  `${SCOPE}lessons/meals.html`,
 ];
 
 self.addEventListener('install', event => {

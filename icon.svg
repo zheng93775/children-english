@@ -10,8 +10,8 @@
     </linearGradient>
   </defs>
 
-  <!-- Background circle -->
-  <circle cx="256" cy="256" r="248" fill="url(#bg)"/>
+  <!-- Full-square background (no white corners in PNG) -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
 
   <!-- Sparkles -->
   <g fill="#FFD93D" opacity="0.8">
@@ -27,14 +27,14 @@
   <!-- Book spine -->
   <line x1="256" y1="150" x2="256" y2="390" stroke="#E8DCF8" stroke-width="3"/>
 
-  <!-- Left page lines (decorative) -->
+  <!-- Left page lines -->
   <g stroke="#E8DCF8" stroke-width="2" stroke-linecap="round" opacity="0.6">
     <line x1="160" y1="180" x2="240" y2="180"/>
     <line x1="160" y1="198" x2="240" y2="198"/>
     <line x1="160" y1="216" x2="220" y2="216"/>
   </g>
 
-  <!-- Right page lines (decorative) -->
+  <!-- Right page lines -->
   <g stroke="#E8DCF8" stroke-width="2" stroke-linecap="round" opacity="0.6">
     <line x1="272" y1="180" x2="352" y2="180"/>
     <line x1="272" y1="198" x2="352" y2="198"/>

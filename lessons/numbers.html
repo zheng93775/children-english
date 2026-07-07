@@ -64,7 +64,11 @@ body{
   min-height:58px;min-width:110px;
 }
 .btn:active{transform:scale(.93);box-shadow:none;}
-.btn:disabled{opacity:.5;pointer-events:none;}
+.btn:disabled,.btn.is-audio-disabled,.ph-rec-btn:disabled,.mic-btn:disabled{
+  background:#B8BEC7!important;color:#fff!important;box-shadow:none!important;
+  cursor:not-allowed;opacity:1;pointer-events:none;transform:none!important;
+}
+.lc-speaker.is-audio-disabled,.fq-speaker.is-audio-disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed;pointer-events:none;}
 .btn-pk{background:var(--pink);color:#fff;}
 .btn-pu{background:var(--purple);color:#fff;}
 .btn-gr{background:var(--green);color:#fff;}
@@ -314,6 +318,106 @@ body{
 @keyframes titlePop{0%{transform:scale(0);}70%{transform:scale(1.12);}100%{transform:scale(1);}}
 @keyframes pulse{0%,100%{box-shadow:0 4px 16px rgba(255,217,61,.4);}50%{box-shadow:0 8px 28px rgba(255,217,61,.7);}}
 @keyframes starFloat{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-80px) scale(.5);opacity:0;}}
+
+
+/* Tablet layout upscale: use iPad portrait/landscape space without changing lesson logic. */
+@media (min-width:700px) and (min-height:600px){
+  body{min-height:100dvh}
+  #app{
+    max-width:min(1180px,96vw);height:100dvh;overflow:hidden;
+    padding:clamp(92px,10vh,122px) clamp(28px,4vw,56px) clamp(54px,6vh,80px);
+    justify-content:center;
+  }
+  #top-bar{
+    max-width:min(1180px,96vw);
+    padding:clamp(14px,1.8vh,22px) clamp(28px,4vw,56px);
+    gap:clamp(16px,2vw,24px);
+  }
+  #pb-wrap{height:clamp(18px,2.2vh,24px);border-radius:999px}
+  #pb-fill{border-radius:999px}
+  #star-counter{font-size:clamp(1.4rem,2vw,1.8rem);min-width:92px}
+  #mascot{font-size:clamp(3.5rem,5.2vw,4.8rem);bottom:clamp(14px,2vh,26px);right:clamp(18px,3vw,40px)}
+  .screen{gap:clamp(18px,2.2vh,28px);justify-content:center}
+  .ttl-en{font-size:clamp(3.1rem,5vw,4.4rem)}
+  .hint,.instr,.score-disp,.card-ctr{font-size:clamp(1.15rem,1.8vw,1.45rem)}
+  .sec-title{font-size:clamp(1.45rem,2.3vw,1.9rem);padding:14px 34px;border-radius:22px}
+  .instr{max-width:min(760px,84vw);padding:16px 26px;border-radius:20px}
+  .badge{font-size:clamp(1rem,1.6vw,1.25rem);padding:8px 20px}
+  .btn{
+    min-height:clamp(66px,7.5vh,88px);min-width:clamp(136px,18vw,190px);
+    padding:clamp(18px,2.2vh,26px) clamp(34px,4vw,58px) !important;
+    font-size:clamp(1.35rem,2.2vw,1.75rem) !important;border-radius:26px;
+  }
+  .btn-lg{padding:clamp(22px,2.6vh,32px) clamp(52px,6vw,80px) !important;font-size:clamp(1.7rem,2.8vw,2.2rem) !important;border-radius:32px}
+  .btn-snd{width:clamp(76px,9vh,96px);height:clamp(76px,9vh,96px);min-width:clamp(76px,9vh,96px);font-size:clamp(2rem,3.5vw,2.7rem) !important;padding:0 !important}
+
+  .vcrd,.n-card,.vc-card{max-width:min(620px,76vw);padding:clamp(36px,4vh,56px) clamp(30px,5vw,56px);border-radius:32px}
+  .v-emoji,.sp-emoji{font-size:clamp(7.5rem,14vw,11rem)}
+  .v-word,.vc-word,.n-num{font-size:clamp(3.1rem,5.2vw,4.4rem)}
+  .v-zh,.vc-zh,.n-zh{font-size:clamp(1.5rem,2.5vw,2rem)}
+  .card-nav{max-width:min(620px,76vw);gap:clamp(16px,2vw,26px)}
+  .g-prompt,.ph-card-new,.spell-box,.quiz-box,.sc-card,.fb-card,.mo-card-box{max-width:min(780px,84vw);padding:clamp(24px,3vh,38px) clamp(28px,4vw,50px);border-radius:28px}
+  .ch-grid,.mo-grid,.sb-grid,.vb-grid,.sp-test-grid,.fb-opts,.sc-grid{max-width:min(820px,84vw);gap:clamp(16px,2.2vw,28px)}
+  .ch-btn{min-height:clamp(124px,14vh,170px);font-size:clamp(3.8rem,7vw,5.8rem);border-radius:26px}
+  .ch-btn .ch-lbl{font-size:clamp(1rem,1.5vw,1.25rem)}
+  .mo-card{padding:clamp(14px,2vh,22px) 10px;border-radius:22px}
+  .mo-en{font-size:clamp(1rem,1.7vw,1.35rem)}
+  .mo-zh,.mo-num{font-size:clamp(.9rem,1.4vw,1.1rem)}
+  .match-area{max-width:min(840px,86vw);gap:clamp(18px,2.5vw,30px)}
+  .match-col{gap:clamp(12px,1.5vh,18px)}
+  .match-emoji-btn,.match-word-btn{min-height:clamp(86px,10vh,118px);font-size:clamp(1.35rem,2.2vw,1.75rem);border-radius:22px}
+  .match-emoji-btn{font-size:clamp(3rem,5.5vw,4.3rem)}
+  .ph-en-big{font-size:clamp(2rem,3.3vw,2.7rem)}
+  .ph-zh-big{font-size:clamp(1.25rem,2vw,1.6rem)}
+  .ph-tip-big,.mic-status,#ph-ai-badge,.ph-zh-toggle{font-size:clamp(1rem,1.5vw,1.2rem)}
+  .mic-wrapper{width:clamp(130px,15vh,160px);height:clamp(130px,15vh,160px)}
+  .mic-btn{width:clamp(92px,11vh,116px);height:clamp(92px,11vh,116px);font-size:clamp(2.4rem,4vw,3.2rem)}
+  .sp-ref-ltr,.ltr-tile{width:clamp(52px,6vw,68px);height:clamp(52px,6vw,68px);font-size:clamp(1.55rem,2.5vw,2.05rem);border-radius:14px}
+  .blank{width:clamp(54px,6vw,70px);height:clamp(60px,7vh,78px);font-size:clamp(1.8rem,2.8vw,2.3rem)}
+  .sp-test-btn,.mo-ch-btn{min-height:clamp(72px,9vh,104px);font-size:clamp(1.25rem,2vw,1.6rem);border-radius:20px}
+  .float-emojis{font-size:clamp(3rem,5vw,4.4rem);gap:clamp(18px,2.5vw,30px)}
+  .wname{font-size:clamp(2.8rem,4.8vw,4rem)}
+  .mod-list{max-width:min(680px,82vw);font-size:clamp(1.15rem,1.8vw,1.45rem);padding:22px 28px}
+  .cel-ttl{font-size:clamp(3.4rem,6vw,5rem)}
+}
+
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape){
+  #app,#top-bar{max-width:min(1280px,96vw)}
+  #app{padding-top:clamp(84px,10vh,104px);padding-bottom:clamp(36px,5vh,58px)}
+  .screen{gap:clamp(12px,1.6vh,22px)}
+  .vcrd,.n-card,.vc-card{max-width:min(560px,52vw)}
+  .ch-grid,.mo-grid,.sb-grid,.vb-grid,.sp-test-grid,.fb-opts,.sc-grid{max-width:min(900px,78vw)}
+}
+
+
+
+@media (max-height:860px) and (min-width:900px) and (orientation:landscape){
+  #app{padding-top:72px;padding-bottom:18px}
+  .screen{gap:10px}
+  .vcrd,.n-card,.vc-card,.g-prompt,.ph-card-new,.spell-box,.quiz-box,.sc-card,.fb-card,.mo-card-box{max-width:min(560px,56vw);padding:22px 26px;border-radius:26px}
+  .v-emoji,.sp-emoji{font-size:clamp(5.6rem,8vw,7rem)}
+  .v-word,.vc-word,.n-num{font-size:clamp(2.5rem,4vw,3.2rem)}
+  .v-zh,.vc-zh,.n-zh{font-size:1.25rem}
+  .card-nav{max-width:560px;gap:18px}
+  .btn{min-height:60px !important;padding:14px 28px !important;font-size:1.35rem !important}
+  .btn-lg{padding:16px 42px !important;font-size:1.6rem !important}
+  .btn-snd{width:64px;height:64px;min-width:64px;font-size:2rem !important;padding:0 !important}
+  .ch-grid,.mo-grid,.sb-grid,.vb-grid,.sp-test-grid,.fb-opts,.sc-grid{max-width:min(820px,76vw);gap:14px}
+  .ch-btn{min-height:112px;font-size:3.6rem;border-radius:22px}
+  .match-emoji-btn,.match-word-btn{min-height:76px}
+  .ph-en-big{font-size:1.8rem}
+  .blank{height:58px}
+  .sp-ref-ltr,.ltr-tile{width:50px;height:50px}
+}
+
+@media (max-height:760px) and (min-width:700px){
+  #app{padding-top:84px;padding-bottom:38px}
+  .screen{gap:12px}
+  .v-emoji,.sp-emoji{font-size:clamp(5.8rem,11vw,8.5rem)}
+  .ch-btn{min-height:104px}
+  .ph-en-big{font-size:clamp(1.75rem,3vw,2.25rem)}
+}
+
 </style>
 </head>
 <body>
@@ -562,7 +666,7 @@ const SPELL_NUMBERS=[
 // ══════════════════════════════════
 // STATE
 // ══════════════════════════════════
-let stars=parseInt(localStorage.getItem('xx_nm_stars')||'0');
+let stars=Math.min(100,parseInt(localStorage.getItem('xx_nm_stars')||'0')||0);
 const TOTAL_SCREENS=8;
 let ncIdx=0, ncPool=[];
 // G1: Listen & Pick
@@ -615,12 +719,45 @@ function playSound(t){
     }
   }catch(e){}
 }
+function getSpeechTrigger(){
+  const ev=window.event;
+  const el=ev&&ev.currentTarget instanceof HTMLElement?ev.currentTarget:null;
+  if(!el)return null;
+  if(el.matches('button')&&(el.classList.contains('btn-snd')||el.textContent.includes('🔊')))return el;
+  if(el.classList.contains('lc-speaker')||el.classList.contains('fq-speaker'))return el;
+  return null;
+}
+function lockSpeechTrigger(el){
+  if(!el)return function(){};
+  const isBtn='disabled' in el;
+  const wasDisabled=isBtn?el.disabled:null;
+  el.classList.add('is-audio-disabled');
+  if(isBtn)el.disabled=true;
+  else{el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';}
+  return function(){
+    el.classList.remove('is-audio-disabled');
+    if(isBtn)el.disabled=wasDisabled;
+    else{el.removeAttribute('aria-disabled');el.style.pointerEvents='';}
+  };
+}
+function resetButtonWidth(btn){
+  if(!btn)return;
+  btn.style.width='';btn.style.minWidth='';
+}
+function lockButtonWidth(btn){
+  if(!btn)return;
+  const w=btn.getBoundingClientRect().width;
+  if(w){btn.style.width=w+'px';btn.style.minWidth=w+'px';}
+}
 function speak(txt,rate,onEnd){
-  if(!window.speechSynthesis){if(onEnd)onEnd();return;}
+  const unlock=lockSpeechTrigger(getSpeechTrigger());
+  if(!window.speechSynthesis){unlock();if(onEnd)onEnd();return;}
   window.speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(txt);
+  let done=false;
+  const finish=function(){if(done)return;done=true;unlock();if(onEnd)onEnd();};
   u.lang='en-US';u.rate=rate||.82;u.pitch=1.1;
-  if(onEnd) u.onend=onEnd;
+  u.onend=finish;u.onerror=finish;
   window.speechSynthesis.speak(u);
 }
 
@@ -628,6 +765,7 @@ function speak(txt,rate,onEnd){
 // STARS & PROGRESS
 // ══════════════════════════════════
 function addStars(n,x,y){
+  n=Math.max(0,Math.min(n,100-stars));if(n<=0)return;
   stars+=n;
   localStorage.setItem('xx_nm_stars',stars);
   document.getElementById('star-counter').textContent='⭐ '+stars;
@@ -640,6 +778,31 @@ function addStars(n,x,y){
     animation:starFloat 1s ease-out forwards;`;
   document.body.appendChild(el);
   setTimeout(()=>el.remove(),1000);
+}
+function awardStarsOnce(key,n,x,y){
+  window._starAwards=window._starAwards||new Map();
+  const prev=window._starAwards.get(key)||0;
+  const gain=Math.max(0,n-prev);
+  if(gain>0){window._starAwards.set(key,n);addStars(gain,x,y);}
+}
+function awardStarsCapped(key,n,max,x,y){
+  window._starBuckets=window._starBuckets||new Map();
+  const used=window._starBuckets.get(key)||0;
+  const gain=Math.max(0,Math.min(n,max-used));
+  if(gain>0){window._starBuckets.set(key,used+gain);addStars(gain,x,y);}
+}
+function noteMistake(key){
+  window._starMistakes=window._starMistakes||new Map();
+  window._starMistakes.set(key,(window._starMistakes.get(key)||0)+1);
+}
+function bonusAfterMistakes(key,base){
+  window._starMistakes=window._starMistakes||new Map();
+  return Math.max(0,base-(window._starMistakes.get(key)||0));
+}
+function resetStarTracking(){
+  window._starAwards=new Map();
+  window._starBuckets=new Map();
+  window._starMistakes=new Map();
 }
 function updatePB(n){document.getElementById('pb-fill').style.width=(n/TOTAL_SCREENS*100)+'%';}
 
@@ -824,7 +987,7 @@ function renderNC(){
   card.style.animation='none';void card.offsetWidth;
   card.style.animation='cardAppear .4s cubic-bezier(.34,1.56,.64,1)';
   document.getElementById('nc-prev').style.visibility=ncIdx>0?'visible':'hidden';
-  const nb=document.getElementById('nc-next');
+  const nb=document.getElementById('nc-next');resetButtonWidth(nb);
   nb.textContent=ncIdx===ncPool.length-1?'学完了！🎉':'下一个 →';
   nb.className=ncIdx===ncPool.length-1?'btn btn-gr btn-lg':'btn btn-pk';
   nb.disabled=true;const _ft=nb.textContent;
@@ -834,8 +997,9 @@ function speakNumber(){speak(numberToWord(ncPool[ncIdx]));}
 let _vcCdTimer=null;
 function vcCountdown(btn,finalText,secs=5){
   if(_vcCdTimer)clearInterval(_vcCdTimer);
-  let n=secs;btn.textContent=n+' ⏳';
-  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.disabled=false;btn.textContent=finalText;}},1000);
+  lockButtonWidth(btn);
+  let n=secs;btn.disabled=true;btn.textContent=n+' ⏳';
+  _vcCdTimer=setInterval(()=>{n--;if(n>0)btn.textContent=n+' ⏳';else{clearInterval(_vcCdTimer);_vcCdTimer=null;btn.textContent=finalText;btn.disabled=false;lockButtonWidth(btn);}},1000);
 }
 function numCardNext(){
   if(ncIdx<ncPool.length-1){ncIdx++;renderNC();}
@@ -851,7 +1015,7 @@ function initG1(){
 }
 function renderG1(){
   if(g1Streak>=G1_TARGET){
-    addStars(8);showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;
+    addStars(bonusAfterMistakes('g1',8));showFB(`连续答对 ${G1_TARGET} 次！你掌握了！🏆`,'🌟',()=>goTo(3));return;
   }
   if(g1QIdx>=g1Pool.length){g1Pool=g1Pool.concat(numPool(20));}
   g1ErrThisQ=0;
@@ -875,10 +1039,10 @@ function checkG1(btn,selected,correct,grid){
   grid.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
   if(selected===correct){
     btn.classList.add('correct');playSound('ok');
-    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    const r=btn.getBoundingClientRect();awardStarsCapped('g1-correct',1,G1_TARGET,r.left+50,r.top);
     g1Streak++;g1QIdx++;setTimeout(()=>renderG1(),700);
   }else{
-    btn.classList.add('wrong');playSound('no');
+    btn.classList.add('wrong');playSound('no');noteMistake('g1');
     g1Streak=0;g1ErrThisQ++;g1QIdx++;
     setTimeout(()=>{
       btn.classList.remove('wrong');
@@ -897,7 +1061,7 @@ function checkG1After(btn,selected,correct,grid){
     btn.classList.add('correct');playSound('ok');
     setTimeout(()=>renderG1(),700);
   }else{
-    btn.classList.add('wrong');playSound('no');g1ErrThisQ++;
+    btn.classList.add('wrong');playSound('no');noteMistake('g1');g1ErrThisQ++;
     setTimeout(()=>{
       btn.classList.remove('wrong');
       grid.querySelectorAll('.ch-btn').forEach(b=>{
@@ -914,7 +1078,7 @@ function checkG1After(btn,selected,correct,grid){
 function initG2(){g2Streak=0;renderG2();}
 function renderG2(){
   if(g2Streak>=G2_TARGET){
-    addStars(8);showFB(`连续答对 ${G2_TARGET} 次！单词配对小达人！🏆`,'🌟',()=>goTo(4));return;
+    addStars(bonusAfterMistakes('g2',8));showFB(`连续答对 ${G2_TARGET} 次！单词配对小达人！🏆`,'🌟',()=>goTo(4));return;
   }
   g2CurrentN=Math.floor(Math.random()*99)+2; // 2-100
   const correctWord=numberToWord(g2CurrentN);
@@ -943,10 +1107,10 @@ function checkG2(btn,selected,choices){
   choices.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
   if(selected===correctWord){
     btn.classList.add('correct');playSound('ok');
-    const r=btn.getBoundingClientRect();addStars(1,r.left+40,r.top);
+    const r=btn.getBoundingClientRect();awardStarsCapped('g2-correct',1,G2_TARGET,r.left+40,r.top);
     g2Streak++;setTimeout(()=>renderG2(),800);
   }else{
-    btn.classList.add('wrong');playSound('no');g2Streak=0;
+    btn.classList.add('wrong');playSound('no');noteMistake('g2');g2Streak=0;
     speak(correctWord);
     setTimeout(()=>{
       btn.classList.remove('wrong');
@@ -1099,7 +1263,7 @@ function applyFeedback(score){
     showPhraseDone('✅ 对比完成！','我读对了 →');return;
   }
   const fb=getPhraseFeedback(score);
-  if(fb.stars>0)addStars(fb.stars);
+  if(fb.stars>0)awardStarsOnce('ph-'+phIdx,fb.stars);
   if(fb.level===6)confetti();
   if(fb.level<=2){
     phAttempts++;
@@ -1148,7 +1312,7 @@ function updateAIBadge(){
 function initG3(){g3Streak=0;renderG3();}
 function renderG3(){
   if(g3Streak>=G3_TARGET){
-    addStars(7);showFB(`连续答对 ${G3_TARGET} 次！数字顺序小天才！🏆`,'🌟',()=>goTo(6));return;
+    addStars(bonusAfterMistakes('g3',7));showFB(`连续答对 ${G3_TARGET} 次！数字顺序小天才！🏆`,'🌟',()=>goTo(6));return;
   }
   // Pick a random segment of 7 numbers
   const start=Math.floor(Math.random()*88); // 0-87, so max is 93
@@ -1200,7 +1364,7 @@ function checkG3(btn,selected,choices){
   choices.querySelectorAll('.ch-btn').forEach(b=>b.onclick=null);
   if(selected===g3Answer){
     btn.classList.add('correct');playSound('ok');
-    const r=btn.getBoundingClientRect();addStars(1,r.left+50,r.top);
+    const r=btn.getBoundingClientRect();awardStarsCapped('g3-correct',1,G3_TARGET,r.left+50,r.top);
     speak(numberToWord(g3Answer));
     // Show answer in the missing tile
     const missingTile=document.querySelector('#g3-line .missing');
@@ -1208,7 +1372,7 @@ function checkG3(btn,selected,choices){
     g3Streak++;
     setTimeout(()=>renderG3(),900);
   }else{
-    btn.classList.add('wrong');playSound('no');g3Streak=0;
+    btn.classList.add('wrong');playSound('no');noteMistake('g3');g3Streak=0;
     setTimeout(()=>{
       btn.classList.remove('wrong');
       choices.querySelectorAll('.ch-btn').forEach(b=>{
@@ -1329,7 +1493,7 @@ function checkSpell(){
   if(typed===target){
     stopSpellTimer();
     playSound('ok');speak(target);
-    addStars(1,window.innerWidth/2,window.innerHeight/3);
+    awardStarsOnce('g4-learn-'+g4LearnList[g4LearnIdx],1,window.innerWidth/2,window.innerHeight/3);
     document.querySelectorAll('.blank').forEach(b=>b.style.animation='popOk .5s');
     setTimeout(()=>{g4LearnIdx++;renderSpell();},1100);
   }else{
@@ -1358,18 +1522,18 @@ function checkSpellTest(btn,selected,correct){
   document.querySelectorAll('.sp-test-btn').forEach(b=>b.onclick=null);
   if(selected===correct){
     btn.classList.add('correct');playSound('ok');
-    addStars(2,window.innerWidth/2,window.innerHeight/3);speak(correct);
+    awardStarsOnce('g4-test-'+g4TestQueue[g4TestIdx],2,window.innerWidth/2,window.innerHeight/3);speak(correct);
     setTimeout(()=>{
       g4TestIdx++;
       if(g4TestIdx>=g4TestQueue.length){
-        if(g4WrongSet.size===0){addStars(3);showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;}
+        if(g4WrongSet.size===0){addStars(bonusAfterMistakes('g4',3));showFB('拼写完成！数字单词全掌握！✏️','🏆',()=>goTo(7));return;}
         g4LearnList=[...g4WrongSet];g4WrongSet=new Set();g4LearnIdx=0;
         showFB(`${g4LearnList.length}个词再练一次~ 💪`,'📝',()=>{g4Phase='retryLearn';renderSpell();});return;
       }
       renderSpell();
     },1100);
   }else{
-    g4WrongSet.add(g4TestQueue[g4TestIdx]);
+    noteMistake('g4');g4WrongSet.add(g4TestQueue[g4TestIdx]);
     btn.classList.add('wrong');playSound('no');
     setTimeout(()=>{
       btn.classList.remove('wrong');
@@ -1500,7 +1664,22 @@ function checkFQ(btn,sel,correct,grid){
 // ══════════════════════════════════
 // SCREEN 8: CELEBRATION
 // ══════════════════════════════════
+let lessonDoneRecorded=false;
+function getLessonDoneKey(){
+  const file=(location.pathname.split('/').pop()||'lesson').replace(/\.html$/,'');
+  return 'xx_lesson_done_'+file;
+}
+function recordLessonDone(){
+  if(lessonDoneRecorded)return;
+  lessonDoneRecorded=true;
+  try{
+    const key=getLessonDoneKey();
+    const count=parseInt(localStorage.getItem(key)||'0',10)||0;
+    localStorage.setItem(key,String(count+1));
+  }catch(e){}
+}
 function showCelebration(){
+  recordLessonDone();
   document.getElementById('cel-stars').textContent=`⭐ ${stars} / 100 颗星星！`;
   document.getElementById('mascot').textContent='🐔';
   confetti();
@@ -1511,6 +1690,8 @@ function celebrateClick(el){
   confetti();speak('You are a number champion!');
 }
 function resetAll(){
+  resetStarTracking();
+  lessonDoneRecorded=false;
   stars=0;localStorage.setItem('xx_nm_stars','0');
   document.getElementById('star-counter').textContent='⭐ 0';
   document.getElementById('mascot').textContent='🐣';
