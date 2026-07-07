@@ -187,16 +187,28 @@ body{
 .fq-opt.correct{border-color:var(--green);background:#f0fff4}
 .fq-opt.wrong{border-color:var(--red);background:#fff5f5;animation:shake 0.4s ease}
 
+/* Home button */
+.home-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:12px;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.12);
+  font-size:1.25rem;text-decoration:none;flex-shrink:0;
+  transition:transform 0.12s;
+}
+.home-btn:active{transform:scale(0.92)}
+
 /* S6 Celebration */
 #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:50}
 .cel-mascot{font-size:4.5rem;line-height:1;margin-bottom:8px;animation:bounce 1.5s ease-in-out infinite}
 .cel-title{font-size:1.9rem;font-weight:900;color:var(--dark);text-align:center;margin-bottom:6px}
 .cel-score{font-size:2.8rem;font-weight:900;color:var(--orange);margin-bottom:16px}
+.cel-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 
 /* Tablet upscale */
 @media (min-width:700px) and (min-height:600px){
   body{height:100dvh;min-height:100dvh}
   .top-bar{max-width:min(1180px,96vw);padding:clamp(14px,1.8vh,22px) clamp(28px,4vw,56px) clamp(8px,1.2vh,14px);gap:clamp(16px,2vw,24px)}
+  .home-btn{width:clamp(46px,5vw,58px);height:clamp(46px,5vw,58px);font-size:clamp(1.5rem,2.5vw,2rem);border-radius:16px}
   .prog-wrap{height:clamp(14px,1.8vh,20px);border-radius:999px}
   .stars-badge{font-size:clamp(1.35rem,2vw,1.75rem);padding:8px 20px;border-radius:999px}
   .screen{max-width:min(1180px,96vw);padding:clamp(14px,2vh,28px) clamp(28px,4vw,56px) clamp(16px,2vh,28px);justify-content:center;gap:clamp(12px,1.6vh,22px);position:relative}
@@ -249,6 +261,7 @@ body{
 <canvas id="confetti-canvas"></canvas>
 
 <div class="top-bar">
+  <a href="../index.html" class="home-btn" title="回主页">🏠</a>
   <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
   <div class="stars-badge">⭐ <span id="star-count">0</span></div>
 </div>
@@ -338,7 +351,10 @@ body{
     <div class="cel-mascot">🍽️</div>
     <div class="cel-title">太棒了！<br>餐具全学会了！</div>
     <div class="cel-score" id="cel-score">0 / 100 ⭐</div>
-    <button class="btn btn-green" onclick="resetAll()">再学一遍 🔄</button>
+    <div class="cel-btns">
+      <a href="../index.html" class="btn btn-purple" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🏠 回主页</a>
+      <button class="btn btn-green" onclick="resetAll()">再学一遍 🔄</button>
+    </div>
   </div>
 </div>
 
