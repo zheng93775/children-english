@@ -350,10 +350,10 @@ let stars=0;
 let _timers=[],_streams=[];
 
 const PAIRS=[
-  {utensil:{em:'🥄',en:'spoon',zh:'汤匙'},     food:{em:'🍜',en:'soup',zh:'汤'},     article:'a'},
-  {utensil:{em:'🍴',en:'fork',zh:'餐叉'},       food:{em:'🥗',en:'salad',zh:'沙拉'}, article:'a'},
-  {utensil:{em:'🥢',en:'chopsticks',zh:'筷子'}, food:{em:'🍝',en:'noodles',zh:'面条'},article:''},
-  {utensil:{em:'🔪',en:'knife',zh:'餐刀'},      food:{em:'🥩',en:'steak',zh:'牛排'}, article:'a'},
+  {utensil:{em:'🥄',en:'spoon',zh:'汤匙'},     food:{em:'🥣',en:'soup',zh:'汤'},        article:'a'},
+  {utensil:{em:'🍴',en:'fork',zh:'餐叉'},       food:{em:'🍝',en:'spaghetti',zh:'意面'}, article:'a'},
+  {utensil:{em:'🥢',en:'chopsticks',zh:'筷子'}, food:{em:'🍚',en:'rice',zh:'米饭'},      article:''},
+  {utensil:{em:'🔪',en:'knife',zh:'餐刀'},      food:{em:'🥩',en:'steak',zh:'牛排'},     article:'a'},
 ];
 
 // VOCAB: utensils first (0-3), foods second (4-7)
@@ -363,14 +363,14 @@ const VOCAB=[
 ];
 
 const PHRASES=[
-  {em:'🥄🍜',en:'I need a spoon to eat soup.',       zh:'我需要一把汤匙来喝汤。'},
-  {em:'🍴🥗',en:'I need a fork to eat salad.',       zh:'我需要一把餐叉来吃沙拉。'},
-  {em:'🥢🍝',en:'I need chopsticks to eat noodles.', zh:'我需要筷子来吃面条。'},
-  {em:'🔪🥩',en:'I need a knife to eat steak.',      zh:'我需要一把餐刀来切牛排。'},
-  {em:'🥄',  en:'A spoon is for soup.',              zh:'汤匙是用来喝汤的。'},
-  {em:'🍴',  en:'A fork is for salad.',              zh:'餐叉是用来吃沙拉的。'},
-  {em:'🥢',  en:'Chopsticks are for noodles.',       zh:'筷子是用来吃面条的。'},
-  {em:'🔪',  en:'A knife is for steak.',             zh:'餐刀是用来切牛排的。'},
+  {em:'🥄🥣',en:'I need a spoon to eat soup.',          zh:'我需要一把汤匙来喝汤。'},
+  {em:'🍴🍝',en:'I need a fork to eat spaghetti.',      zh:'我需要一把餐叉来吃意面。'},
+  {em:'🥢🍚',en:'I need chopsticks to eat rice.',       zh:'我需要筷子来吃米饭。'},
+  {em:'🔪🥩',en:'I need a knife to eat steak.',         zh:'我需要一把餐刀来切牛排。'},
+  {em:'🥄',  en:'A spoon is for soup.',                 zh:'汤匙是用来喝汤的。'},
+  {em:'🍴',  en:'A fork is for spaghetti.',             zh:'餐叉是用来吃意面的。'},
+  {em:'🥢',  en:'Chopsticks are for rice.',             zh:'筷子是用来吃米饭的。'},
+  {em:'🔪',  en:'A knife is for steak.',                zh:'餐刀是用来切牛排的。'},
 ];
 
 // ── Utils ──────────────────────────────────────────────
@@ -755,12 +755,12 @@ function initFQ(){
     {type:'listen',q:'听一听，是哪件餐具？',target:1,opts:shuffle([0,1,2,3])},
     {type:'listen',q:'听一听，是哪件餐具？',target:2,opts:shuffle([0,1,2,3])},
     {type:'listen',q:'听一听，是哪件餐具？',target:3,opts:shuffle([0,1,2,3])},
-    {type:'pair',q:'🥄 用汤匙吃什么？',target:4,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🍴 用餐叉吃什么？',target:5,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🥢 用筷子吃什么？',target:6,opts:shuffle([4,5,6,7])},
-    {type:'pair',q:'🔪 用餐刀吃什么？',target:7,opts:shuffle([4,5,6,7])},
-    {type:'fill',q:'I need a ___ to eat soup.',  target:0,opts:shuffle([0,1,2,3])},
-    {type:'fill',q:'I need a ___ to eat steak.', target:3,opts:shuffle([0,1,2,3])},
+    {type:'pair',q:'🥄 用汤匙吃什么？',      target:4,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🍴 用餐叉吃什么？',      target:5,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🥢 用筷子吃什么？',      target:6,opts:shuffle([4,5,6,7])},
+    {type:'pair',q:'🔪 用餐刀吃什么？',      target:7,opts:shuffle([4,5,6,7])},
+    {type:'fill',q:'I need a ___ to eat soup.',      target:0,opts:shuffle([0,1,2,3])},
+    {type:'fill',q:'I need a ___ to eat spaghetti.', target:1,opts:shuffle([0,1,2,3])},
   ]);
   renderFQ();
 }
