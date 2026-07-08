@@ -776,7 +776,7 @@ function speak(txt,rate,onEnd){
   const finish=function(){if(done)return;done=true;unlock();if(onEnd)onEnd();};
   u.lang='en-US';u.rate=rate||.82;u.pitch=1.1;
   u.onend=finish;u.onerror=finish;
-  window.speechSynthesis.speak(u);
+  setTimeout(()=>window.speechSynthesis.speak(u),50);
 }
 
 // ══════════════════════════════════
